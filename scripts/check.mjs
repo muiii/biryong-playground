@@ -25,5 +25,6 @@ try{
  assert(campus.appearance?.reference?.startsWith('https://maehyun-e.goesw.kr/'),'외관 참고 출처가 없습니다.');
  assert(campus.buildings.length>0&&campus.pitches.length>0,'건물 또는 운동장 데이터가 없습니다.');
  const field=spawnSync(process.execPath,[path.join(root,'scripts/check-field.mjs')],{encoding:'utf8'});assert(field.status===0,field.stderr);console.log(field.stdout.trim());
+ const sceneCheck=spawnSync(process.execPath,[path.join(root,'scripts/check-scene.mjs')],{encoding:'utf8'});assert(sceneCheck.status===0,sceneCheck.stderr);console.log(sceneCheck.stdout.trim());
  console.log('통과: 수정용 코드·배포 HTML 문법, 데이터 내장, 외관 출처, 지도 데이터');
 }catch(error){console.error(`검사 실패: ${error.message}`);process.exit(1);}
