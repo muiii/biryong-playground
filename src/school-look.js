@@ -49,7 +49,7 @@ export function addSchoolDetails({scene,blocks,world,local,angle,cube,mesh,mat})
   }
  }
  // Arched pink entrance canopy and a short stair approach.
- const entry=group(cx,0,front+1.25,2);
+ const entry=group(cx,0,front+1.25,2);entry.name='school-entry';
  for(let i=0;i<4;i++)cube(12.5-i*.15,.24,4.6-i*.7,0xd7cab2,0,.12+i*.24,4.9-i*.35,entry);
  const arch=new THREE.Shape();arch.moveTo(-7,0);arch.quadraticCurveTo(0,2.45,7,0);arch.lineTo(7,.45);arch.quadraticCurveTo(0,2.95,-7,.45);arch.closePath();
  mesh(new THREE.ExtrudeGeometry(arch,{depth:4.6,bevelEnabled:false}),detailMat(SCHOOL_COLORS.salmon),0,4.6,1.4,entry);
@@ -59,4 +59,5 @@ export function addSchoolDetails({scene,blocks,world,local,angle,cube,mesh,mat})
  for(const xx of [-2.2,0,2.2])cube(.1,2.8,.35,0xa58460,xx,1.9,1.1,entry);
  // Roof parapets: only the top block in each column receives a cap.
  blocks.forEach((b,i)=>{if(!b.isRoof)return;let cap=cube(b.size.x,.21,b.size.z,SCHOOL_COLORS.roof,b.home.x,b.home.y+b.size.y/2+.12,b.home.z);cap.rotation.y=-angle;mark(cap,i);});
+ return {entry,tower};
 }
