@@ -6,7 +6,7 @@ import path from 'node:path';
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
 function assert(ok,message){if(!ok)throw new Error(message);}
 try{
- for(const file of ['game.js','school-look.js','canvas-renderer.js','sports-field.js']){
+ for(const file of ['game.js','school-look.js','canvas-renderer.js','sports-field.js','terrain.js']){
   const result=spawnSync(process.execPath,['--check',path.join(root,'src',file)],{encoding:'utf8'});
   assert(result.status===0,`${file}: ${result.stderr}`);
  }

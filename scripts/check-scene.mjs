@@ -1,17 +1,18 @@
 import * as THREE from '../src/vendor/three.module.js';
 import assert from 'node:assert/strict';
+import {DiggableTerrain} from '../src/terrain.js';
 import {configureGameCamera} from '../src/canvas-renderer.js';
 import {readFileSync} from 'node:fs';
 import {SCHOOL_COLORS,schoolFacadeTexture,schoolFloorCount,addSchoolDetails} from '../src/school-look.js';
 import {addSoccerPitch,planPitch} from '../src/sports-field.js';
 function node(){
- const context={fillRect(){},strokeRect(){},beginPath(){},moveTo(){},lineTo(){},stroke(){},fillText(){},createLinearGradient(){return{addColorStop(){}}}};
+ const context={clearRect(){},save(){},restore(){},translate(){},scale(){},closePath(){},fill(){},fillRect(){},strokeRect(){},beginPath(){},moveTo(){},lineTo(){},stroke(){},fillText(){},createLinearGradient(){return{addColorStop(){}}}};
  return {children:[],style:{},classList:{toggle(){},add(){},remove(){}},append(v){this.children.push(v)},setAttribute(){},addEventListener(){},querySelector(){return node()},getContext(){return context}};
 }
 const nodes=new Map();const document={getElementById(id){if(!nodes.has(id))nodes.set(id,node());return nodes.get(id)},createElement:node,addEventListener(){}};
 globalThis.document=document;
 let source=readFileSync(new URL('../src/game.js',import.meta.url),'utf8').replace(/^import .*;\s*$/mg,'').replace(/init\(\);\s*$/,'');
-const build=new Function('THREE','CanvasRenderer','SCHOOL_COLORS','schoolFacadeTexture','schoolFloorCount','addSchoolDetails','addSoccerPitch','document','matchMedia','localStorage',source+';return function(data){campus=data;scene=new THREE.Scene();environment();makeSchool();scene.updateMatrixWorld(true);return {scene,blocks,updateAttachments};};')(THREE,class{},SCHOOL_COLORS,schoolFacadeTexture,schoolFloorCount,addSchoolDetails,addSoccerPitch,document,()=>({matches:false}),{getItem(){return null}});
+const build=new Function('THREE','CanvasRenderer','SCHOOL_COLORS','schoolFacadeTexture','schoolFloorCount','addSchoolDetails','addSoccerPitch','document','matchMedia','localStorage','DiggableTerrain','planPitch',source+';return function(data){campus=data;scene=new THREE.Scene();environment();makeSchool();scene.updateMatrixWorld(true);return {scene,blocks,updateAttachments,terrain,snapshot,restore,strike(p,tool){impactTimer=-Infinity;impact(p,tool);},get score(){return score;},get history(){return history;}};};')(THREE,class{},SCHOOL_COLORS,schoolFacadeTexture,schoolFloorCount,addSchoolDetails,addSoccerPitch,document,()=>({matches:false}),{getItem(){return null}},DiggableTerrain,planPitch);
 const data=JSON.parse(readFileSync(new URL('../src/campus.json',import.meta.url),'utf8'));
 const state=build(data),{scene,blocks,updateAttachments}=state,pitch=planPitch(data.pitches[0]),ray=new THREE.Raycaster();
 const firstMesh=(origin,target)=>{ray.set(origin,target.clone().sub(origin).normalize());return ray.intersectObjects(scene.children,true).find(h=>h.object.isMesh);};
@@ -51,3 +52,21 @@ for(const [w,h] of [[390,844],[844,390],[1363,936]]){
  for(const point of targets){const p=point.clone().project(camera),x=(p.x+1)*w/2,y=(1-p.y)*h/2;assert.ok(x>10&&x<w-10,`주요 시설이 화면 밖입니다: ${w}x${h}`);assert.ok(y>80&&y<h-(w<=560?175:145),`주요 시설이 상단/하단 도구에 가려집니다: ${w}x${h} y=${y}`);}
 }
 console.log('통과: 실제 장면 간판 가림 9시점·직사각형 바닥/선 동일 축·사방 3m 여백·양쪽 골대 기둥 4개 골라인 일치·다른 동 파괴/복구·세로/가로 휴대폰 배치');
+
+// Exercise the actual input action, rather than just testing a crater formula.
+const initial=state.snapshot(),point=new THREE.Vector3(px,.4,pz);
+assert.equal(state.terrain.volume,0);
+for(let tool=0;tool<6;tool++){
+ state.restore(initial);state.strike(point,tool);
+ assert.ok(state.terrain.height(px,pz)<-1,`도구 ${tool}가 운동장을 파지 못했습니다.`);
+ assert.ok(state.terrain.volume>0);assert.ok(state.score>0,'땅 파기 점수가 없습니다.');
+ const hole=firstMesh(new THREE.Vector3(px,100,pz),new THREE.Vector3(px,-20,pz));
+ assert.ok(hole.point.y<-.6,'구덩이가 기존 운동장 또는 토대에 가려졌습니다.');
+ const saved=state.history.pop();state.restore(saved);
+ assert.equal(state.terrain.volume,0,'되돌리기가 흙을 복구하지 못했습니다.');assert.equal(state.score,initial.score);
+}
+state.strike(point,0);const first=state.terrain.height(px,pz);state.strike(point,0);assert.ok(state.terrain.height(px,pz)<first,'반복 타격이 더 깊게 파지 못했습니다.');
+const dug=state.snapshot();state.restore(null);assert.equal(state.terrain.volume,0);state.restore(dug);assert.ok(state.terrain.volume>0,'전체 복구를 되돌릴 때 구덩이가 사라졌습니다.');
+for(let n=0;n<12;n++)state.strike(point,3);assert.ok(Math.min(...state.terrain.heights)>=-15,'지면이 토대 아래로 뚫렸습니다.');
+state.restore(initial);state.strike(new THREE.Vector3(500,0,500),0);assert.equal(state.terrain.volume,0,'부지 밖에서 땅이 파였습니다.');
+state.restore(initial);console.log('통과: 6개 도구 실제 타격·깊이/점수·바닥 가림·반복 굴착·15m 한계·땅/학교 일괄 되돌리기·복구 되돌리기·부지 밖 클릭');

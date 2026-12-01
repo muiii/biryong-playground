@@ -27,7 +27,7 @@ def build():
     game, count = re.subn(r"const res=await fetch\('campus.json'\);if\(!res.ok\)throw Error\('[^']*'\);campus=await res.json\(\);", 'campus=' + json.dumps(campus, ensure_ascii=False, separators=(',', ':')) + ';', game)
     if count != 1:
         raise ValueError('학교 데이터 삽입 지점을 찾지 못했습니다.')
-    js = engine + module('canvas-renderer.js') + '\n' + module('school-look.js') + '\n' + module('sports-field.js') + '\n' + game
+    js = engine + module('canvas-renderer.js') + '\n' + module('school-look.js') + '\n' + module('sports-field.js') + '\n' + module('terrain.js') + '\n' + game
     js = js.replace('</script', '<\\/script')
     css = re.sub(r'@import\s+url\([^)]*\)\s*;', '', (SRC / 'style.css').read_text())
     html = (SRC / 'index.html').read_text()
