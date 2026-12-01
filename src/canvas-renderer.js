@@ -20,7 +20,9 @@ export class CanvasRenderer {
      const shade=[.86,1,.99,.55,.93,.75][g.materialIndex||0];faces.push({p:out,z:out.reduce((a,p)=>a+p.d,0)/4,color:this.color(block&&material.map?new THREE.Color(0xb97049):material.color,shade),window:block&&![2,3].includes(g.materialIndex),opacity:material.opacity??1});
     }else{
      // Generic geometry, including terrain, foliage, shockwaves and meteors.
-     for(let j=g.start;j<g.start+g.count;j+=3){const out=[0,1,2].map(k=>this.project(pos,idx?idx[j+k]:j+k,matrix,camera));if(out.some(p=>!p))continue;if(layer!==null)out.forEach(p=>p.d=100000-layer*100+p.d*.001);const cross=(out[1].x-out[0].x)*(out[2].y-out[0].y)-(out[1].y-out[0].y)*(out[2].x-out[0].x);if(cross>=0&&material.side!==THREE.DoubleSide)continue;faces.push({p:out,z:out.reduce((a,p)=>a+p.d,0)/3,color:this.color(material.color,.94),opacity:material.opacity??1});}
+     for(let j=g.start;j<g.start+g.count;j+=3){const out=[0,1,2].map(k=>this.project(pos,idx?idx[j+k]:j+k,matrix,camera));if(out.some(p=>!p))continue;if(layer!==null)out.forEach(p=>p.d=100000-layer*100+p.d*.001);const cross=(out[1].x-out[0].x)*(out[2].y-out[0].y)-(out[1].y-out[0].y)*(out[2].x-out[0].x);if(cross>=0&&material.side!==THREE.DoubleSide)continue;let color=material.color,shade=.94;
+      if(material.vertexColors&&geom.attributes.color){const c=geom.attributes.color,ids=[0,1,2].map(k=>idx?idx[j+k]:j+k);color=new THREE.Color(0,0,0);ids.forEach(i=>{color.r+=c.getX(i)/3;color.g+=c.getY(i)/3;color.b+=c.getZ(i)/3;});const normal=geom.attributes.normal;if(normal){const n=new THREE.Vector3().fromBufferAttribute(normal,ids[0]).transformDirection(matrix);shade=.62+.38*Math.max(0,n.dot(new THREE.Vector3(-.4,.8,.3).normalize()));}}
+      faces.push({p:out,z:out.reduce((a,p)=>a+p.d,0)/3,color:this.color(color,shade),opacity:material.opacity??1});}
     }
    }
   };
