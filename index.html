@@ -6,16 +6,18 @@
 @media(max-width:850px){.topbar{top:20px;left:20px;right:20px}.identity{gap:10px}.logo{width:48px;height:48px;font-size:29px;border-radius:14px}h1{font-size:20px}.eyebrow{font-size:9px;letter-spacing:1px}.identity p{font-size:11px}.icon-btn{width:37px;padding:0;justify-content:center;height:37px}.icon-btn span{display:none}.score-panel{left:20px;top:113px;width:190px;padding:16px}.score-row strong{font-size:29px}.score-panel .eyebrow{font-size:9px}.map-panel{right:20px;top:100px;transform:scale(.8);transform-origin:top right}.view-controls{right:20px;top:280px}.bottom{max-width:calc(100vw - 24px);width:620px}.dock{padding:8px;gap:5px;border-radius:18px;justify-content:space-around}.dock button{width:54px;height:76px}.dock button b{font-size:11px}.dock button small{font-size:9px}.dock button svg{width:25px;height:25px}.dock-separator{margin:5px 2px}#tools,.utilities{gap:2px}.tool-tip{font-size:11px;padding:0 8px 9px;gap:8px}.tool-tip kbd{display:none}.footer{font-size:9px;gap:10px;justify-content:center}.footer>span{display:none}.toast{bottom:170px}.combo{top:125px}.combo strong{font-size:45px}.combo span{font-size:11px}}
 @media(max-width:560px){.topbar{left:15px;right:15px;top:17px}.top-actions{gap:5px}.logo{display:none}h1{font-size:19px}.identity p{font-size:10px}.identity .eyebrow{font-size:8px;letter-spacing:1.1px}.score-panel{top:100px;left:15px;width:165px;padding:13px 15px}.score-panel .eyebrow{display:none}.score-row{margin:0 0 10px}.score-row strong{font-size:27px}.stats{font-size:9px}.map-panel{display:none}.view-controls{right:14px;top:112px}.bottom{width:calc(100vw - 20px);bottom:max(13px,env(safe-area-inset-bottom))}.dock{flex-wrap:wrap;padding:8px;gap:4px}.dock-separator{display:none}#tools{width:100%;justify-content:space-between}.dock button{width:calc((100vw - 48px)/6);height:65px}.dock button svg{width:24px;height:24px;margin-bottom:4px}.dock button small{display:none}.utilities{width:100%;border-top:1px solid #e6ede8;padding-top:4px;justify-content:space-around}.utilities button{height:32px;flex-direction:row;width:30%;gap:7px}.utilities button>span{font-size:20px;margin:0}.utilities button b{font-size:10px}.tool-tip{font-size:10px;gap:8px;white-space:nowrap}.tool-tip #tool-desc{overflow:hidden;text-overflow:ellipsis}.footer{padding-top:8px}.toast{bottom:198px;font-size:11px;max-width:90vw}.combo{top:95px;left:65%}.combo strong{font-size:35px}.combo span{font-size:9px}dialog{padding:26px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+.earth-stat{font-size:12px;margin-top:12px;padding-top:10px;border-top:1px solid #dce5dd;color:#5f7669;font-variant-numeric:tabular-nums}@media(max-width:560px){.earth-stat{font-size:10px;margin-top:8px;padding-top:6px}}
 </style></head>
 <body>
 <div id="scene" aria-label="매현초등학교 3D 게임 화면"></div>
 <header class="topbar"><div class="identity"><span class="logo">M<span>·</span></span><div><div class="eyebrow">SUWON · MAEHYUN ELEMENTARY</div><h1>매현초 플레이그라운드</h1><p>학교 정면 사진 참고 · 세부 치수는 추정</p></div></div><div class="top-actions"><button id="sound" class="icon-btn" aria-label="소리 켜기" title="소리 켜기">♫<span>소리 끔</span></button><button id="night" class="icon-btn" aria-label="밤 모드 전환">☾<span>밤으로</span></button></div></header>
-<aside class="score-panel"><div class="eyebrow">YOUR LITTLE ESCAPE</div><div class="score-row"><span>점수</span><strong id="score">0</strong></div><div class="meter-label"><span>블록 파괴율</span><b id="percent">0%</b></div><div class="meter"><i id="meter"></i></div><div class="stats"><span>최고 기록 <b id="best">0</b></span><span id="block-count">준비 중</span></div></aside>
+<aside class="score-panel"><div class="eyebrow">YOUR LITTLE ESCAPE</div><div class="score-row"><span>점수</span><strong id="score">0</strong></div><div class="meter-label"><span>블록 파괴율</span><b id="percent">0%</b></div><div class="meter"><i id="meter"></i></div><div class="stats"><span>최고 기록 <b id="best">0</b></span><span id="block-count">준비 중</span></div><div class="earth-stat" id="earth-count">파낸 흙 0 m³</div></aside>
 <div id="combo" class="combo" aria-live="polite"><strong>1×</strong><span>GOOD HIT!</span></div>
 <aside class="map-panel"><canvas id="minimap" width="190" height="156" aria-label="학교 부지와 건물 윤곽 미니맵"></canvas><div><span class="map-dot"></span>매현초등학교 <small>공개 지도 기반</small></div></aside>
 <div class="view-controls"><button id="rotate-left" title="왼쪽 회전" aria-label="왼쪽 회전">↶</button><button id="home" title="처음 시점" aria-label="처음 시점">⌂</button><button id="rotate-right" title="오른쪽 회전" aria-label="오른쪽 회전">↷</button><span></span><button id="zoom-in" title="확대" aria-label="확대">＋</button><button id="zoom-out" title="축소" aria-label="축소">−</button></div>
-<div id="toast" class="toast" role="status">건물을 톡 눌러 시작하세요</div>
-<section class="bottom"><div class="tool-tip"><span id="tool-name">망치</span><span id="tool-desc">가볍게 톡! 원하는 부분부터 부숴 보세요.</span><kbd>1–6 도구 변경</kbd></div><div class="dock"><nav id="tools" aria-label="게임 도구"></nav><div class="dock-separator"></div><div class="utilities"><button id="undo" disabled><span>↶</span><b>되돌리기</b><small>Ctrl Z</small></button><button id="reset"><span>⟳</span><b>전부 복구</b><small>R</small></button><button id="capture"><span>▣</span><b>사진 저장</b><small>PNG</small></button></div></div><div class="footer"><span>클릭·탭: 사용 <i>·</i> 드래그: 회전 <i>·</i> 휠·두 손가락: 확대</span></div></section>
+<div id="toast" class="toast" role="status">건물도 운동장도 톡 눌러 보세요</div>
+<section class="bottom"><div class="tool-tip"><span id="tool-name">망치</span><span id="tool-desc">건물도 땅도 톡! 눌러서 부수고 파보세요.</span><kbd>1–6 도구 변경</kbd></div><div class="dock"><nav id="tools" aria-label="게임 도구"></nav><div class="dock-separator"></div><div class="utilities"><button id="undo" disabled><span>↶</span><b>되돌리기</b><small>Ctrl Z</small></button><button id="reset"><span>⟳</span><b>전부 복구</b><small>R</small></button><button id="capture"><span>▣</span><b>사진 저장</b><small>PNG</small></button></div></div><div class="footer"><span>클릭·탭: 사용 <i>·</i> 드래그: 회전 <i>·</i> 휠·두 손가락: 확대</span></div></section>
 <div id="loading"><div class="loading-mark">M<span>·</span></div><h2>매현초로 가는 중</h2><p>작은 블록들로 학교를 만들고 있어요.</p></div>
 <dialog id="info"><button id="close-info" class="close" aria-label="안내 닫기">×</button><div class="eyebrow">MAEHYUN PLAYGROUND</div><h2 id="dialog-title">잠깐 쉬어 가는 놀이터</h2><div id="dialog-body"></div><button id="start" class="primary">좋아요, 시작할게요</button></dialog>
 <script type="module">
@@ -54613,7 +54615,9 @@ class CanvasRenderer {
      const shade=[.86,1,.99,.55,.93,.75][g.materialIndex||0];faces.push({p:out,z:out.reduce((a,p)=>a+p.d,0)/4,color:this.color(block&&material.map?new THREE.Color(0xb97049):material.color,shade),window:block&&![2,3].includes(g.materialIndex),opacity:material.opacity??1});
     }else{
      // Generic geometry, including terrain, foliage, shockwaves and meteors.
-     for(let j=g.start;j<g.start+g.count;j+=3){const out=[0,1,2].map(k=>this.project(pos,idx?idx[j+k]:j+k,matrix,camera));if(out.some(p=>!p))continue;if(layer!==null)out.forEach(p=>p.d=100000-layer*100+p.d*.001);const cross=(out[1].x-out[0].x)*(out[2].y-out[0].y)-(out[1].y-out[0].y)*(out[2].x-out[0].x);if(cross>=0&&material.side!==THREE.DoubleSide)continue;faces.push({p:out,z:out.reduce((a,p)=>a+p.d,0)/3,color:this.color(material.color,.94),opacity:material.opacity??1});}
+     for(let j=g.start;j<g.start+g.count;j+=3){const out=[0,1,2].map(k=>this.project(pos,idx?idx[j+k]:j+k,matrix,camera));if(out.some(p=>!p))continue;if(layer!==null)out.forEach(p=>p.d=100000-layer*100+p.d*.001);const cross=(out[1].x-out[0].x)*(out[2].y-out[0].y)-(out[1].y-out[0].y)*(out[2].x-out[0].x);if(cross>=0&&material.side!==THREE.DoubleSide)continue;let color=material.color,shade=.94;
+      if(material.vertexColors&&geom.attributes.color){const c=geom.attributes.color,ids=[0,1,2].map(k=>idx?idx[j+k]:j+k);color=new THREE.Color(0,0,0);ids.forEach(i=>{color.r+=c.getX(i)/3;color.g+=c.getY(i)/3;color.b+=c.getZ(i)/3;});const normal=geom.attributes.normal;if(normal){const n=new THREE.Vector3().fromBufferAttribute(normal,ids[0]).transformDirection(matrix);shade=.62+.38*Math.max(0,n.dot(new THREE.Vector3(-.4,.8,.3).normalize()));}}
+      faces.push({p:out,z:out.reduce((a,p)=>a+p.d,0)/3,color:this.color(color,shade),opacity:material.opacity??1});}
     }
    }
   };
@@ -54712,12 +54716,13 @@ function planPitch(polygon){
  return{center,u,v,halfLength,halfWidth,margin,surfaceCorners,radius,goalWidth,goalHeight,goalDepth,goals,at};
 }
 
-function addSoccerPitch({scene,polygon,mesh,cube,mat,line}){
+function addSoccerPitch({scene,polygon,mesh,cube,mat,line,terrain}){
  const f=planPitch(polygon),paint=0xffffff,groundY=.46;
  const fieldGroup=new THREE.Group();fieldGroup.name='football-field';fieldGroup.position.set(f.center[0],0,f.center[1]);fieldGroup.rotation.y=Math.atan2(-f.u[1],f.u[0]);scene.add(fieldGroup);
  const surface=mesh(new THREE.PlaneGeometry(2*(f.halfLength+f.margin),2*(f.halfWidth+f.margin)),new THREE.MeshBasicMaterial({color:0xc9a16b,side:THREE.DoubleSide}),0,.4,0,fieldGroup);surface.rotation.x=-Math.PI/2;surface.name='pitch-surface';surface.userData.pitchPart='surface';surface.userData.surfaceLayer=2;
  const paintMaterial=new THREE.MeshBasicMaterial({color:paint,side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2});
- const path=ps=>{
+ const path=input=>{
+  const ps=[input[0]];for(let i=1;i<input.length;i++){const a=input[i-1],b=input[i],n=Math.max(1,Math.ceil(Math.hypot(b[0]-a[0],b[1]-a[1])/.8));for(let k=1;k<=n;k++)ps.push([a[0]+(b[0]-a[0])*k/n,a[1]+(b[1]-a[1])*k/n]);}
   const positions=[],indices=[],half=.19;
   for(let i=1;i<ps.length;i++){const a=ps[i-1],b=ps[i],dx=b[0]-a[0],dz=b[1]-a[1],len=Math.hypot(dx,dz);if(len<1e-6)continue;const nx=-dz/len*half,nz=dx/len*half,k=positions.length/3;positions.push(a[0]+nx,groundY,a[1]+nz,a[0]-nx,groundY,a[1]-nz,b[0]+nx,groundY,b[1]+nz,b[0]-nx,groundY,b[1]-nz);indices.push(k,k+2,k+1,k+2,k+3,k+1);}
   const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(positions,3));geo.setIndex(indices);geo.computeVertexNormals();const m=mesh(geo,paintMaterial,0,0,0,fieldGroup);m.name='pitch-markings';m.userData.pitchPart='markings';m.userData.surfaceLayer=3;return m;
@@ -54747,9 +54752,121 @@ function addSoccerPitch({scene,polygon,mesh,cube,mat,line}){
   for(const z of [-w,w])for(let y=0;y<=h*.72+.01;y+=.45)segments.push(0,y,z,back,y,z);
   const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(segments,3));g.add(new THREE.LineSegments(geo,new THREE.LineBasicMaterial({color:paint,transparent:true,opacity:.8})));
  }
+ if(terrain){
+  terrain.bindSurface(surface,f.surfaceCorners,0xc9a16b,.4);
+  fieldGroup.traverse(m=>{if(m.isMesh&&(m.name==='pitch-markings'||m===dot))terrain.bindPaint(m);});
+  fieldGroup.children.filter(m=>m.name==='football-goal').forEach(g=>{const end=g.userData.sign*f.halfLength;terrain.bindProp(g,[f.at(end,-f.goalWidth/2),f.at(end,f.goalWidth/2)]);});
+  terrain.refresh();
+ }
  f.fieldGroup=fieldGroup;
  return f;
 }
+
+
+// A shared height lattice: every visible ground surface samples the same soil.
+// Heights are saved with the game history; no browser storage or server is needed.
+class DiggableTerrain {
+ constructor(boundary,{step=2.5,maxDepth=15}={}){
+  this.boundary=boundary;this.step=step;this.maxDepth=maxDepth;
+  this.x0=Math.floor(Math.min(...boundary.map(p=>p[0]))/step)*step;
+  this.z0=Math.floor(Math.min(...boundary.map(p=>p[1]))/step)*step;
+  this.nx=Math.ceil((Math.max(...boundary.map(p=>p[0]))-this.x0)/step)+1;
+  this.nz=Math.ceil((Math.max(...boundary.map(p=>p[1]))-this.z0)/step)+1;
+  this.heights=new Float32Array(this.nx*this.nz);this.bindings=[];this.props=[];
+ }
+ contains(x,z){let c=false;const p=this.boundary;for(let i=0,j=p.length-1;i<p.length;j=i++){const a=p[i],b=p[j];if((a[1]>z)!==(b[1]>z)&&x<(b[0]-a[0])*(z-a[1])/(b[1]-a[1])+a[0])c=!c;}return c;}
+ height(x,z){
+  const fx=(x-this.x0)/this.step,fz=(z-this.z0)/this.step,i=Math.floor(fx),j=Math.floor(fz);
+  if(i<0||j<0||i>=this.nx-1||j>=this.nz-1)return 0;
+  const u=fx-i,v=fz-j,k=j*this.nx+i,h=this.heights;
+  // The exact two triangles used by geometry(), rather than bilinear smoothing.
+  return u+v<=1?h[k]*(1-u-v)+h[k+1]*u+h[k+this.nx]*v:h[k+1]*(1-v)+h[k+this.nx]*(1-u)+h[k+this.nx+1]*(u+v-1);
+ }
+ snapshot(){return this.heights.slice();}
+ restore(saved){if(saved?.length===this.heights.length)this.heights.set(saved);else this.heights.fill(0);this.refresh();}
+ get volume(){return Math.max(0,-this.heights.reduce((s,h)=>s+h,0)*this.step*this.step);}
+ dig(point,tool){
+  if(!this.contains(point.x,point.z))return 0;
+  const radius=[7,14,4.5,26,22,19][tool],depth=[2.5,4.5,5.5,8,3.5,4][tool];let removed=0;
+  for(let j=0;j<this.nz;j++)for(let i=0;i<this.nx;i++){
+   const x=this.x0+i*this.step,z=this.z0+j*this.step,d=Math.hypot(x-point.x,z-point.z);
+   if(d>=radius||!this.contains(x,z))continue;
+   // Retain a narrow structural rim around the floating campus boundary.
+   const rim=this.boundary.some((a,k)=>{const b=this.boundary[(k+1)%this.boundary.length],dx=b[0]-a[0],dz=b[1]-a[1],n=dx*dx+dz*dz;if(n<1e-8)return false;const t=Math.max(0,Math.min(1,((x-a[0])*dx+(z-a[1])*dz)/n));return Math.hypot(x-a[0]-t*dx,z-a[1]-t*dz)<3;});
+   if(rim)continue;
+   const k=j*this.nx+i,old=this.heights[k],falloff=Math.pow(1-(d/radius)**2,1.2);
+   this.heights[k]=Math.max(-this.maxDepth,old-depth*falloff);removed+=old-this.heights[k];
+  }
+  if(removed>0)this.refresh();return removed*this.step*this.step;
+ }
+ // Clip the lattice triangles to the original outline. Pitch and yard therefore
+ // share triangle edges even after deep digging, without gaps or floating sand.
+ geometry(polygon){
+  const p=polygon.map(v=>new THREE.Vector2(...v));if(p[0].equals(p.at(-1)))p.pop();
+  const faces=THREE.ShapeUtils.triangulateShape(p,[]),positions=[];
+  const cross=(a,b,c)=>(b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0]);
+  const clip=(subject,tri)=>{
+   const sign=Math.sign(cross(...tri));let out=subject;
+   for(let e=0;e<3;e++){
+    const a=tri[e],b=tri[(e+1)%3],input=out;out=[];
+    for(let q=0;q<input.length;q++){
+     const s=input[q],t=input[(q+1)%input.length],ds=sign*cross(a,b,s),dt=sign*cross(a,b,t);
+     if(ds>=-1e-7)out.push(s);
+     if((ds>=0)!==(dt>=0)){const r=ds/(ds-dt);out.push([s[0]+(t[0]-s[0])*r,s[1]+(t[1]-s[1])*r]);}
+    }
+   }return out;
+  };
+  for(let j=0;j<this.nz-1;j++)for(let i=0;i<this.nx-1;i++){
+   const x=this.x0+i*this.step,z=this.z0+j*this.step,s=this.step;
+   for(const cell of [[[x,z],[x,z+s],[x+s,z]],[[x+s,z],[x,z+s],[x+s,z+s]]])for(const face of faces){
+    const cut=clip(cell,face.map(k=>[p[k].x,p[k].y]));
+    for(let k=1;k<cut.length-1;k++){
+     if(Math.abs(cross(cut[0],cut[k],cut[k+1]))<1e-8)continue;
+     const triangle=[cut[0],cut[k],cut[k+1]];if(cross(...triangle)>0)triangle.reverse();
+     triangle.forEach(v=>positions.push(v[0],0,v[1]));
+    }
+   }
+  }
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(positions,3));return g;
+ }
+ skirtGeometry(){
+  const positions=[];
+  for(let i=1;i<this.boundary.length;i++){
+   const a=this.boundary[i-1],b=this.boundary[i];
+   positions.push(a[0],.12,a[1],b[0],.12,b[1],a[0],-17,a[1],b[0],.12,b[1],b[0],-17,b[1],a[0],-17,a[1]);
+  }
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(positions,3));g.computeVertexNormals();return g;
+ }
+ bindSurface(object,polygon,color,baseY){
+  const parameters=object.geometry.parameters;object.geometry.dispose();object.geometry=this.geometry(polygon);object.geometry.parameters=parameters;
+  object.updateWorldMatrix(true,false);const inv=object.matrixWorld.clone().invert(),pos=object.geometry.attributes.position,points=[];
+  for(let i=0;i<pos.count;i++)points.push([pos.getX(i),pos.getZ(i),baseY]);
+  object.material.vertexColors=true;object.material.color.set(0xffffff);object.geometry.setAttribute('color',new THREE.Float32BufferAttribute(new Float32Array(pos.count*3),3));
+  delete object.userData.surfaceLayer;object.userData.diggable=true;object.userData.terrainSurface=true;
+  this.bindings.push({object,points,inv,color:new THREE.Color(color)});this.refresh();
+ }
+ bindPaint(object){
+  object.updateWorldMatrix(true,false);const pos=object.geometry.attributes.position,points=[],v=new THREE.Vector3();
+  for(let i=0;i<pos.count;i++){v.fromBufferAttribute(pos,i).applyMatrix4(object.matrixWorld);points.push([v.x,v.z,v.y]);}
+  delete object.userData.surfaceLayer;
+  this.bindings.push({object,points,inv:object.matrixWorld.clone().invert(),paint:true,indices:object.geometry.index?Array.from(object.geometry.index.array):Array.from({length:pos.count},(_,i)=>i)});
+ }
+ bindProp(object,supports){this.props.push({object,supports,y:object.position.y});}
+ refresh(){
+  const soil=new THREE.Color(0x765139),v=new THREE.Vector3();
+  for(const b of this.bindings){
+   const g=b.object.geometry,pos=g.attributes.position,colors=g.attributes.color;
+   b.points.forEach(([x,z,y],i)=>{
+    const h=this.height(x,z);v.set(x,y+h,z).applyMatrix4(b.inv);pos.setXYZ(i,v.x,v.y,v.z);
+    if(b.color){const c=b.color.clone().lerp(soil,Math.min(1,-h/1.4));colors.setXYZ(i,c.r,c.g,c.b);}
+   });
+   if(b.paint){const indices=[];for(let i=0;i<b.indices.length;i+=3){const ids=b.indices.slice(i,i+3);if(ids.every(k=>this.height(b.points[k][0],b.points[k][1])>-.45))indices.push(...ids);}g.setIndex(indices);}
+   pos.needsUpdate=true;if(colors)colors.needsUpdate=true;g.computeVertexNormals();g.computeBoundingSphere();g.computeBoundingBox();
+  }
+  for(const b of this.props){const h=Math.min(...b.supports.map(p=>this.height(...p)));b.object.position.y=b.y+h;b.object.visible=h>-6;}
+ }
+}
+
 
 
 
@@ -54759,9 +54876,9 @@ const $ = id => document.getElementById(id);
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const tools=[
- {name:'망치',desc:'가볍게 톡! 원하는 부분부터 부숴 보세요.',radius:7,power:22,icon:'<path d="m8 7 4-4 8 8-4 4zM12 11 4 21l-2-2 9-9M15 4l3-2 4 4-3 3"/>'},
+ {name:'망치',desc:'건물도 땅도 톡! 눌러서 부수고 파보세요.',radius:7,power:22,icon:'<path d="m8 7 4-4 8 8-4 4zM12 11 4 21l-2-2 9-9M15 4l3-2 4 4-3 3"/>'},
  {name:'충격탄',desc:'넓게 퍼지는 충격파로 블록을 시원하게 날려요.',radius:15,power:36,icon:'<circle cx="11" cy="14" r="7"/><path d="m15 8 3-4 3 1M4 4l2 2M21 12h2M2 15H0M11 1v3"/>'},
- {name:'레이저',desc:'누른 지점을 관통해 수직으로 잘라내요.',radius:4.5,power:16,icon:'<path d="m3 21 8-8m3-3 7-7M3 3l4 4M19 17l3 3M16 2v4M2 12h4"/><circle cx="12" cy="12" r="3"/>'},
+ {name:'레이저',desc:'건물을 관통하고 땅을 좁고 깊게 파요.',radius:4.5,power:16,icon:'<path d="m3 21 8-8m3-3 7-7M3 3l4 4M19 17l3 3M16 2v4M2 12h4"/><circle cx="12" cy="12" r="3"/>'},
  {name:'운석',desc:'하늘에서 떨어지는 운석! 넓은 범위를 한 번에.',radius:27,power:48,icon:'<circle cx="9" cy="15" r="6"/><path d="m9 7 7-6m-2 9 8-8m-5 13 5-5"/><path d="m6 13 2 3 3-1"/>'},
  {name:'지진',desc:'교정 전체가 흔들려요. 낮은 층부터 무너뜨려요.',radius:200,power:20,icon:'<path d="M2 16h4l3-9 4 14 3-12 3 7h3M4 4h16"/>'},
  {name:'회오리',desc:'블록을 공중으로 끌어올리는 작은 소용돌이.',radius:22,power:33,icon:'<path d="M3 4c17-4 26 3 11 6S2 15 12 17s0 4-3 5M5 7h12M8 13h9"/>'}
@@ -54769,7 +54886,7 @@ const tools=[
 let selected=0,score=0,best=0,combo=0,lastHit=0,muted=true,night=false,history=[],blocks=[],moving=[],effects=[],total=0,destroyed=0,shake=0,ready=false;
 let theta=-.48,phi=.96,distance=204,targetTheta=theta,targetPhi=phi,targetDistance=distance;
 let renderer,scene,camera,campus,instances,dummy=new THREE.Object3D(),ray=new THREE.Raycaster(),pointer=new THREE.Vector2(),ground,hemi,sun;
-let audioCtx,toastTimer,impactTimer=0;
+let audioCtx,toastTimer,impactTimer=0,terrain;
 const target=new THREE.Vector3(0,0,0),particles=[],clock=new THREE.Clock();
 const box=new THREE.BoxGeometry(1,1,1),debrisGeom=new THREE.BoxGeometry(1,1,1);
 const palette={wall:SCHOOL_COLORS.brick,roof:SCHOOL_COLORS.roof,glass:SCHOOL_COLORS.glass};
@@ -54807,14 +54924,15 @@ function makeSchool(){
 function updateBlock(b,i){dummy.position.copy(b.pos);dummy.rotation.set(b.rot.x,b.rot.y-angle,b.rot.z);dummy.scale.copy(b.size);dummy.updateMatrix();instances.setMatrixAt(i,dummy.matrix);if(b.fixture){b.fixture.visible=b.alive;}}
 function updateAttachments(){scene.traverse(m=>{if(m.userData.anchor!==undefined)m.visible=blocks[m.userData.anchor].alive;});}
 function drawMap(){let c=$('minimap'),x=c.getContext('2d');x.clearRect(0,0,c.width,c.height);x.save();x.translate(94,76);x.scale(.8,.8);function p(poly,color){x.beginPath();poly.forEach((p,i)=>i?x.lineTo(...p):x.moveTo(...p));x.closePath();x.fillStyle=color;x.fill();}p(campus.boundary,'#d4e0cf');campus.pitches.forEach(q=>p(planPitch(q).surfaceCorners,'#e5d1ab'));campus.buildings.forEach(b=>p(b.polygon,'#e8916a'));x.restore();x.fillStyle='#557769';x.font='bold 10px sans-serif';x.fillText('N',165,24);x.beginPath();x.moveTo(168,31);x.lineTo(165,40);x.lineTo(171,40);x.fill();}
-function tree(x,z,s=1){const g=new THREE.Group();scene.add(g);g.position.set(x,0,z);g.scale.setScalar(s);cube(.7,4,.7,0x8e7650,0,2,0,g);for(let i=0;i<3;i++){const m=mesh(new THREE.IcosahedronGeometry(3.3-i*.5,0),mat([0x6f9564,0x80a273,0x90af7d][i]),0,4.5+i*1.2,0,g);m.castShadow=true;}}
+function tree(x,z,s=1){const g=new THREE.Group();scene.add(g);g.position.set(x,0,z);g.scale.setScalar(s);cube(.7,4,.7,0x8e7650,0,2,0,g);for(let i=0;i<3;i++){const m=mesh(new THREE.IcosahedronGeometry(3.3-i*.5,0),mat([0x6f9564,0x80a273,0x90af7d][i]),0,4.5+i*1.2,0,g);m.castShadow=true;}terrain?.bindProp(g,[[x,z]]);}
 function environment(){
  scene.background=new THREE.Color(0xdcece8);scene.fog=new THREE.Fog(0xdcece8,320,650);
  hemi=new THREE.HemisphereLight(0xf5fbff,0x8f9f7c,2.3);scene.add(hemi);sun=new THREE.DirectionalLight(0xfff1d8,3.4);sun.position.set(-80,130,70);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-130,right:130,top:130,bottom:-130,near:1,far:400});sun.shadow.bias=-.0007;sun.shadow.normalBias=.15;scene.add(sun);
- ground=cube(1250,1,1250,0xdce6d7,0,-3,0);
- const base=mesh(new THREE.ExtrudeGeometry(polygonShape(campus.boundary),{depth:3,bevelEnabled:true,bevelThickness:.6,bevelSize:.6,bevelSegments:1}),mat(0x9aa88d));base.rotation.x=-Math.PI/2;base.position.y=-4;base.userData.surfaceLayer=0;
- flat(campus.boundary,0xc1d0aa,.12).userData.surfaceLayer=1;
- campus.pitches.forEach(p=>addSoccerPitch({scene,polygon:p,mesh,cube,mat,line}));
+ ground=cube(1250,1,1250,0xdce6d7,0,-18,0);
+ terrain=new DiggableTerrain(campus.boundary);
+ const base=mesh(terrain.skirtGeometry(),mat(0x9c8060,{side:THREE.DoubleSide}));base.name='campus-soil-sides';base.userData.surfaceLayer=0;
+ const yard=flat(campus.boundary,0xc1d0aa,.12);yard.name='diggable-yard';terrain.bindSurface(yard,campus.boundary,0xc1d0aa,.12);
+ campus.pitches.forEach(p=>addSoccerPitch({scene,polygon:p,mesh,cube,mat,line,terrain}));
  // Sparse boundary planting: generic scenery, not surveyed tree locations.
  for(let i=0;i<campus.boundary.length-1;i++){let a=campus.boundary[i],b=campus.boundary[i+1],len=Math.hypot(a[0]-b[0],a[1]-b[1]);for(let d=6;d<len-3;d+=10){let t=d/len,x=a[0]+(b[0]-a[0])*t,z=a[1]+(b[1]-a[1])*t;tree(x*.97,z*.97,.65+(i%3)*.08);}}
  for(const b of campus.buildings){let p=b.polygon;line(p.map(v=>[v[0],.24,v[1]]),0xf2e9d7);}
@@ -54822,28 +54940,35 @@ function environment(){
  const road=cube(13,.1,260,0xabb9af,97,-1.4,0);road.rotation.y=.47;
  for(let i=0;i<12;i++){let m=cube(.4,.03,4.5,0xececd8,97+i*3,-1.32,-90+i*15);m.rotation.y=.47;}
 }
-function updateUI(){ $('score').textContent=Math.round(score).toLocaleString();let p=Math.round(destroyed/total*100);$('percent').textContent=p+'%';$('meter').style.width=p+'%';$('block-count').textContent=`${destroyed} / ${total} 블록`;$('undo').disabled=!history.length;if(score>best){best=score;$('best').textContent=Math.round(best).toLocaleString();try{localStorage.setItem('maehyun-best-v1',String(best));}catch{}}drawMap();}
-function snapshot(){return {score,destroyed,blocks:blocks.map(b=>({alive:b.alive,p:b.pos.toArray(),r:b.rot.toArray()}))};}
+function updateUI(){ $('score').textContent=Math.round(score).toLocaleString();let p=Math.round(destroyed/total*100);$('percent').textContent=p+'%';$('meter').style.width=p+'%';$('block-count').textContent=`${destroyed} / ${total} 블록`;$('undo').disabled=!history.length;$('earth-count').textContent=`파낸 흙 ${Math.round(terrain?.volume||0).toLocaleString()} m³`;if(score>best){best=score;$('best').textContent=Math.round(best).toLocaleString();try{localStorage.setItem('maehyun-best-v1',String(best));}catch{}}drawMap();}
+function snapshot(){return {score,destroyed,terrain:terrain.snapshot(),blocks:blocks.map(b=>({alive:b.alive,p:b.pos.toArray(),r:b.rot.toArray()}))};}
 function remember(){history.push(snapshot());if(history.length>12)history.shift();}
 function launchBlock(b,i,center,tool){if(!b.alive)return;b.alive=false;b.settled=false;destroyed++;let dir=b.home.clone().sub(center);dir.y=Math.max(3,Math.abs(dir.y));dir.normalize();b.v.copy(dir).multiplyScalar(tool.power*(.65+Math.random()*.7));b.v.y+=tool===tools[5]?25:10;if(tool===tools[5]){b.v.x=-dir.z*tool.power;b.v.z=dir.x*tool.power;}b.spin.set((Math.random()-.5)*6,(Math.random()-.5)*6,(Math.random()-.5)*6);if(!moving.includes(i))moving.push(i);}
 function impact(p,toolIndex=selected){
  const t=performance.now();if(t-impactTimer<200)return;impactTimer=t;const tool=tools[toolIndex];
  const hit=[];blocks.forEach((b,i)=>{if(!b.alive)return;let d=toolIndex===2?Math.hypot(b.home.x-p.x,b.home.z-p.z):b.home.distanceTo(p);if(toolIndex===4){if(b.floor<2&&Math.random()<.44)hit.push(i);}else if(d<tool.radius)hit.push(i);});
- if(!hit.length){ring(p,tool.radius*.6,0xf5a176);toast(destroyed===total?'모든 블록을 부쉈어요! 전부 복구로 다시 시작하세요.':'건물의 남아 있는 블록을 눌러 보세요.');return;}
- remember();combo=t-lastHit<2300?Math.min(combo+1,10):1;lastHit=t;hit.forEach(i=>launchBlock(blocks[i],i,p,tool));
+ const canDig=terrain.contains(p.x,p.z);
+ if(!hit.length&&!canDig){toast('학교나 운동장 안을 눌러 보세요.');return;}
+ remember();const earth=terrain.dig(p,toolIndex);
+ // Previously settled rubble falls into a newly excavated hole as well.
+ if(earth>0)blocks.forEach((b,i)=>{if(!b.alive&&b.settled&&b.pos.y>terrain.height(b.pos.x,b.pos.z)+1.8){b.settled=false;b.v.set(0,0,0);if(!moving.includes(i))moving.push(i);}});
+ // Undermining a foundation also releases the column standing on it.
+ blocks.forEach((b,i)=>{if(b.alive&&terrain.height(b.home.x,b.home.z)<-1.5&&!hit.includes(i))hit.push(i);});
+ if(!hit.length&&earth<.01){history.pop();toast('이곳은 충분히 깊게 팠어요. 다른 땅도 눌러 보세요.');updateUI();return;}
+ combo=t-lastHit<2300?Math.min(combo+1,10):1;lastHit=t;hit.forEach(i=>launchBlock(blocks[i],i,p,tool));
  // Unsupported columns collapse; the same block can only score once.
  const columns=new Set(hit.filter(i=>blocks[i].floor<2).map(i=>blocks[i].col));blocks.forEach((b,i)=>{if(b.alive&&columns.has(b.col))launchBlock(b,i,p,{power:12});});
- score+=(destroyed-history[history.length-1].destroyed)*10*combo;$('combo').innerHTML=`<strong>${combo}×</strong><span>${combo>=5?'AMAZING!':combo>=3?'SO SATISFYING!':'GOOD HIT!'}</span>`;$('combo').classList.add('show');
- if(!reduced)shake=toolIndex===4?2.4:tool.radius*.035;ring(p,tool.radius,toolIndex===2?0x71f6e5:0xf5aa73);sparks(p,toolIndex===2?0x65e9e7:0xecd2a0,toolIndex===3?44:18);if(toolIndex===2)beam(p);if(toolIndex===5)vortex(p);sound(toolIndex);updateUI();if(destroyed===total)toast('시원하게 완료! 전부 복구하면 다시 즐길 수 있어요.');
+ score+=((destroyed-history[history.length-1].destroyed)*10+Math.round(earth*.3))*combo;$('combo').innerHTML=`<strong>${combo}×</strong><span>${combo>=5?'AMAZING!':combo>=3?'SO SATISFYING!':'GOOD HIT!'}</span>`;$('combo').classList.add('show');
+ if(!reduced)shake=toolIndex===4?2.4:tool.radius*.035;ring(p,tool.radius,toolIndex===2?0x71f6e5:0xf5aa73);sparks(p,toolIndex===2?0x65e9e7:0xecd2a0,toolIndex===3?44:18);if(toolIndex===2)beam(p);if(toolIndex===5)vortex(p);sound(toolIndex);updateUI();if(earth>0&&hit.length===0)toast(`땅을 팠어요 · 깊이 ${Math.abs(terrain.height(p.x,p.z)).toFixed(1)}m`);else if(destroyed===total)toast('학교를 모두 부쉈어요! 운동장과 땅도 파보세요.');
 }
 function ring(p,r,color){let m=mesh(new THREE.RingGeometry(.9,1,64),new THREE.MeshBasicMaterial({color,transparent:true,opacity:.8,side:THREE.DoubleSide}));m.rotation.x=-Math.PI/2;m.position.set(p.x,.5,p.z);effects.push({m,life:0,max:.7,r,kind:'ring'});}
 function sparks(p,color,n){for(let i=0;i<n;i++){const m=mesh(debrisGeom,mat(color));m.position.copy(p);const sz=.5+Math.random()*.7;m.scale.setScalar(sz);particles.push({m,v:new THREE.Vector3((Math.random()-.5)*25,Math.random()*22+8,(Math.random()-.5)*25),life:0,max:2.3});}while(particles.length>160){let a=particles.shift();scene.remove(a.m);a.m.material.dispose();}}
 function beam(p){const m=mesh(new THREE.CylinderGeometry(.45,.45,110,12),new THREE.MeshBasicMaterial({color:0x7bfff1,transparent:true,opacity:.9}),p.x,55,p.z);effects.push({m,life:0,max:.5,kind:'beam'});}
 function vortex(p){for(let i=0;i<6;i++){let m=mesh(new THREE.TorusGeometry(3+i*1.6,.16,5,40),new THREE.MeshBasicMaterial({color:0xc9f2d9,transparent:true,opacity:.7}));m.rotation.x=Math.PI/2;m.position.set(p.x,3+i*4,p.z);effects.push({m,life:0,max:1.1,kind:'vortex'});}}
 function meteor(p,idx){if(effects.some(e=>e.kind==='meteor'))return;const m=mesh(new THREE.IcosahedronGeometry(4,1),mat(0x614a3e,{emissive:0xff4e13,emissiveIntensity:1.3}));m.position.copy(p).add(new THREE.Vector3(-35,100,-20));effects.push({m,life:0,max:.85,kind:'meteor',p:p.clone(),idx});sound(3);}
-function restore(s){effects.forEach(e=>{scene.remove(e.m);e.m.geometry.dispose();e.m.material.dispose();});effects=[];particles.forEach(e=>{scene.remove(e.m);e.m.material.dispose();});particles.length=0;moving=[];blocks.forEach((b,i)=>{let v=s?.blocks[i];b.alive=v?v.alive:true;b.pos.fromArray(v?v.p:b.home.toArray());b.rot.fromArray(v?v.r:[0,0,0]);b.v.set(0,0,0);b.settled=true;updateBlock(b,i);});instances.instanceMatrix.needsUpdate=true;destroyed=s?s.destroyed:0;score=s?s.score:0;combo=0;lastHit=0;shake=0;$('combo').classList.remove('show');updateUI();}
+function restore(s){effects.forEach(e=>{scene.remove(e.m);e.m.geometry.dispose();e.m.material.dispose();});effects=[];particles.forEach(e=>{scene.remove(e.m);e.m.material.dispose();});particles.length=0;moving=[];terrain.restore(s?.terrain);blocks.forEach((b,i)=>{let v=s?.blocks[i];b.alive=v?v.alive:true;b.pos.fromArray(v?v.p:b.home.toArray());b.rot.fromArray(v?v.r:[0,0,0]);b.v.set(0,0,0);b.settled=true;updateBlock(b,i);});instances.instanceMatrix.needsUpdate=true;destroyed=s?s.destroyed:0;score=s?s.score:0;combo=0;lastHit=0;shake=0;$('combo').classList.remove('show');updateUI();}
 $('undo').onclick=()=>{if(!history.length||!ready)return;restore(history.pop());toast('직전 상태로 되돌렸어요.');};
-$('reset').onclick=()=>{if(!ready)return;remember();restore(null);toast('학교가 새것처럼 돌아왔어요.');};
+$('reset').onclick=()=>{if(!ready)return;remember();restore(null);toast('학교와 운동장, 땅을 모두 복구했어요.');};
 $('home').onclick=()=>{targetTheta=-.48;targetPhi=.96;targetDistance=204;};$('rotate-left').onclick=()=>targetTheta-=.35;$('rotate-right').onclick=()=>targetTheta+=.35;$('zoom-in').onclick=()=>targetDistance=clamp(targetDistance*.85,65,340);$('zoom-out').onclick=()=>targetDistance=clamp(targetDistance*1.18,65,340);
 $('sound').onclick=()=>{muted=!muted;$('sound').querySelector('span').textContent=muted?'소리 끔':'소리 켬';$('sound').setAttribute('aria-label',muted?'소리 켜기':'소리 끄기');if(!muted)sound(0);};
 $('night').onclick=()=>{if(!ready)return;night=!night;document.body.classList.toggle('dark',night);const c=night?0x263d4c:0xdcece8;scene.background.set(c);scene.fog.color.set(c);hemi.intensity=night?.65:2.3;sun.intensity=night?.75:3.4;$('night').querySelector('span').textContent=night?'낮으로':'밤으로';};
@@ -54853,15 +54978,15 @@ $('capture').onclick=()=>{if(!ready)return;try{renderer.render(scene,camera);con
 document.addEventListener('keydown',e=>{if($('info').open)return;if(e.key>='1'&&e.key<='6')select(+e.key-1);if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'){e.preventDefault();$('undo').click();}if(e.key.toLowerCase()==='r')$('reset').click();if(e.key.toLowerCase()==='n')$('night').click();});
 
 function input(){const el=renderer.domElement, touches=new Map();let down=null,pinch=0,multitouch=false;el.addEventListener('contextmenu',e=>e.preventDefault());el.addEventListener('pointerdown',e=>{el.setPointerCapture(e.pointerId);touches.set(e.pointerId,[e.clientX,e.clientY]);if(touches.size===1){down={x:e.clientX,y:e.clientY,lastX:e.clientX,lastY:e.clientY,moved:false};multitouch=false;}else{multitouch=true;down=null;const a=[...touches.values()];pinch=Math.hypot(a[0][0]-a[1][0],a[0][1]-a[1][1]);}});el.addEventListener('pointermove',e=>{if(!touches.has(e.pointerId))return;touches.set(e.pointerId,[e.clientX,e.clientY]);if(touches.size===2){const a=[...touches.values()],d=Math.hypot(a[0][0]-a[1][0],a[0][1]-a[1][1]);if(pinch&&d)targetDistance=clamp(targetDistance*pinch/d,65,340);pinch=d;return;}if(!down||multitouch)return;let dx=e.clientX-down.lastX,dy=e.clientY-down.lastY;if(Math.hypot(e.clientX-down.x,e.clientY-down.y)>6)down.moved=true;if(down.moved){targetTheta-=dx*.007;targetPhi=clamp(targetPhi-dy*.006,.24,1.4);}down.lastX=e.clientX;down.lastY=e.clientY;});el.addEventListener('pointerup',e=>{touches.delete(e.pointerId);if(down&&!down.moved&&!multitouch&&e.button===0)tap(e.clientX,e.clientY);if(!touches.size){down=null;multitouch=false;pinch=0;}});el.addEventListener('pointercancel',e=>{touches.delete(e.pointerId);down=null;multitouch=false;});el.addEventListener('wheel',e=>{e.preventDefault();targetDistance=clamp(targetDistance*Math.exp(e.deltaY*.001),65,340);},{passive:false});}
-function tap(x,y){pointer.set(x/innerWidth*2-1,-y/innerHeight*2+1);ray.setFromCamera(pointer,camera);const hits=ray.intersectObject(instances);let hit=hits.find(h=>blocks[h.instanceId]?.alive);let p;if(hit)p=hit.point.clone();else{const plane=new THREE.Plane(new THREE.Vector3(0,1,0),0);p=new THREE.Vector3();if(!ray.ray.intersectPlane(plane,p))return;}if(selected===3)meteor(p,selected);else impact(p);}
+function tap(x,y){pointer.set(x/innerWidth*2-1,-y/innerHeight*2+1);ray.setFromCamera(pointer,camera);const hits=ray.intersectObjects([instances,...terrain.bindings.filter(b=>b.color).map(b=>b.object)]);let hit=hits.find(h=>h.object!==instances||blocks[h.instanceId]?.alive);let p;if(hit)p=hit.point.clone();else{const plane=new THREE.Plane(new THREE.Vector3(0,1,0),0);p=new THREE.Vector3();if(!ray.ray.intersectPlane(plane,p))return;}if(selected===3)meteor(p,selected);else impact(p);}
 function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.04);theta+=(targetTheta-theta)*.12;phi+=(targetPhi-phi)*.12;distance+=(targetDistance-distance)*.12;camera.position.set(Math.sin(theta)*Math.sin(phi)*distance,Math.cos(phi)*distance,Math.cos(theta)*Math.sin(phi)*distance);if(shake>.01&&!reduced){camera.position.x+=(Math.random()-.5)*shake;camera.position.y+=(Math.random()-.5)*shake;shake*=.92;}camera.lookAt(target);
- let dirty=false;moving=moving.filter(i=>{let b=blocks[i];if(b.settled)return false;b.v.y-=30*dt;b.pos.addScaledVector(b.v,dt);b.rot.addScaledVector(b.spin,dt);if(b.pos.y<1.7){b.pos.y=1.7;if(Math.abs(b.v.y)>3){b.v.y=-b.v.y*.25;b.v.x*=.5;b.v.z*=.5;b.spin.multiplyScalar(.5);}else{b.v.set(0,0,0);b.settled=true;}}b.pos.x=clamp(b.pos.x,-160,160);b.pos.z=clamp(b.pos.z,-160,160);updateBlock(b,i);dirty=true;return !b.settled;});if(dirty)instances.instanceMatrix.needsUpdate=true;
+ let dirty=false;moving=moving.filter(i=>{let b=blocks[i];if(b.settled)return false;b.v.y-=30*dt;b.pos.addScaledVector(b.v,dt);b.rot.addScaledVector(b.spin,dt);const floorY=terrain.height(b.pos.x,b.pos.z)+1.7;if(b.pos.y<floorY){b.pos.y=floorY;if(Math.abs(b.v.y)>3){b.v.y=-b.v.y*.25;b.v.x*=.5;b.v.z*=.5;b.spin.multiplyScalar(.5);}else{b.v.set(0,0,0);b.settled=true;}}b.pos.x=clamp(b.pos.x,-160,160);b.pos.z=clamp(b.pos.z,-160,160);updateBlock(b,i);dirty=true;return !b.settled;});if(dirty)instances.instanceMatrix.needsUpdate=true;
  for(let i=effects.length-1;i>=0;i--){const e=effects[i];e.life+=dt;const t=clamp(e.life/e.max,0,1);if(e.kind==='ring'){e.m.scale.setScalar(.5+e.r*t);e.m.material.opacity=(1-t)*.7;}if(e.kind==='beam')e.m.material.opacity=1-t;if(e.kind==='vortex'){e.m.rotation.z+=dt*4;e.m.material.opacity=(1-t)*.7;}if(e.kind==='meteor'){e.m.position.copy(e.p).add(new THREE.Vector3(-35*(1-t),100*(1-t),-20*(1-t)));e.m.rotation.x+=dt*3;}if(t>=1){scene.remove(e.m);e.m.geometry.dispose();e.m.material.dispose();effects.splice(i,1);if(e.kind==='meteor')impact(e.p,e.idx);}}
- for(let i=particles.length-1;i>=0;i--){let e=particles[i];e.life+=dt;e.v.y-=22*dt;e.m.position.addScaledVector(e.v,dt);e.m.rotation.x+=dt*2;e.m.scale.multiplyScalar(1-dt*.4);if(e.life>e.max||e.m.position.y<0){scene.remove(e.m);e.m.material.dispose();particles.splice(i,1);}}
+ for(let i=particles.length-1;i>=0;i--){let e=particles[i];e.life+=dt;e.v.y-=22*dt;e.m.position.addScaledVector(e.v,dt);e.m.rotation.x+=dt*2;e.m.scale.multiplyScalar(1-dt*.4);if(e.life>e.max||e.m.position.y<terrain.height(e.m.position.x,e.m.position.z)){scene.remove(e.m);e.m.material.dispose();particles.splice(i,1);}}
  if(performance.now()-lastHit>2400)$('combo').classList.remove('show');updateAttachments();renderer.render(scene,camera);
 }
 async function init(){try{
- campus={"name":"매현초등학교","origin":[127.04196,37.2564],"boundary":[[-11.4,-75.19],[-31.48,-38.81],[-54.68,-5.88],[-78.51,25.17],[23.83,75.95],[78.28,-33.79],[-11.4,-75.19]],"buildings":[{"id":"764675871","name":"교사동","polygon":[[21.79,0.33],[29.73,-15.73],[9.57,-25.71],[15.6,-37.9],[55.95,-17.93],[61.7,-29.56],[53.92,-33.4],[56.02,-37.64],[0.9,-64.9],[-7.26,-48.41],[11.48,-39.14],[6.66,-29.41],[-1.74,-33.56],[-4.09,-28.81],[-21.16,-37.26],[-27.65,-24.15],[21.79,0.33]],"height":18.75,"heightEstimated":true}],"pitches":[[[-36.23,-13.36],[33.69,23.88],[14.46,61.53],[-62.71,24.91],[-36.23,-13.36]]],"paths":[],"source":"© OpenStreetMap contributors, ODbL 1.0","heightNote":"정면 외관은 학교 홈페이지 사진 참고. 구간별 3~5층 배분, 층고·세부 치수·후면·지붕은 추정.","appearance":{"reference":"https://maehyun-e.goesw.kr/maehyun-e/main.do","referenceImage":"https://maehyun-e.goesw.kr/upload/maehyun-e/widg/img_3c0a8944-0dba-4642-b1bc-9c9d70b0a841af3c129acd74ca58bcc0.png","checkedAt":"2026-12-01","photoDateKnown":false,"observed":["적갈색 벽돌","연두색 창 아래 패널","주황색 창틀","중앙 유리 계단실 및 시계","박공 모양의 중앙 상부","둥근 양쪽 모서리","분홍색 아치형 현관 캐노피"],"estimated":["사진에 보이지 않는 면","구간별 층수 배분","층고 3.75m","시계탑·현관 치수","지붕 색","수목 위치"],"maximumFloors":5,"maximumFloorsSource":"https://heyzip.kr/building/4111710100112780000","voxelSizeM":2.5}};scene=new THREE.Scene();camera=new THREE.PerspectiveCamera(40,innerWidth/innerHeight,.5,1500);configureGameCamera(camera,innerWidth,innerHeight);try{renderer=new THREE.WebGLRenderer({antialias:true,alpha:false,preserveDrawingBuffer:true});}catch{renderer=new CanvasRenderer();}renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.15;$('scene').append(renderer.domElement);environment();makeSchool();updateUI();input();addEventListener('resize',()=>{configureGameCamera(camera,innerWidth,innerHeight);renderer.setSize(innerWidth,innerHeight);});ready=true;animate();$('loading').classList.add('hidden');setTimeout(()=>$('loading').style.display='none',550);setTimeout(()=>toast('건물을 톡 눌러 시작하세요'),500);
+ campus={"name":"매현초등학교","origin":[127.04196,37.2564],"boundary":[[-11.4,-75.19],[-31.48,-38.81],[-54.68,-5.88],[-78.51,25.17],[23.83,75.95],[78.28,-33.79],[-11.4,-75.19]],"buildings":[{"id":"764675871","name":"교사동","polygon":[[21.79,0.33],[29.73,-15.73],[9.57,-25.71],[15.6,-37.9],[55.95,-17.93],[61.7,-29.56],[53.92,-33.4],[56.02,-37.64],[0.9,-64.9],[-7.26,-48.41],[11.48,-39.14],[6.66,-29.41],[-1.74,-33.56],[-4.09,-28.81],[-21.16,-37.26],[-27.65,-24.15],[21.79,0.33]],"height":18.75,"heightEstimated":true}],"pitches":[[[-36.23,-13.36],[33.69,23.88],[14.46,61.53],[-62.71,24.91],[-36.23,-13.36]]],"paths":[],"source":"© OpenStreetMap contributors, ODbL 1.0","heightNote":"정면 외관은 학교 홈페이지 사진 참고. 구간별 3~5층 배분, 층고·세부 치수·후면·지붕은 추정.","appearance":{"reference":"https://maehyun-e.goesw.kr/maehyun-e/main.do","referenceImage":"https://maehyun-e.goesw.kr/upload/maehyun-e/widg/img_3c0a8944-0dba-4642-b1bc-9c9d70b0a841af3c129acd74ca58bcc0.png","checkedAt":"2026-12-01","photoDateKnown":false,"observed":["적갈색 벽돌","연두색 창 아래 패널","주황색 창틀","중앙 유리 계단실 및 시계","박공 모양의 중앙 상부","둥근 양쪽 모서리","분홍색 아치형 현관 캐노피"],"estimated":["사진에 보이지 않는 면","구간별 층수 배분","층고 3.75m","시계탑·현관 치수","지붕 색","수목 위치"],"maximumFloors":5,"maximumFloorsSource":"https://heyzip.kr/building/4111710100112780000","voxelSizeM":2.5}};scene=new THREE.Scene();camera=new THREE.PerspectiveCamera(40,innerWidth/innerHeight,.5,1500);configureGameCamera(camera,innerWidth,innerHeight);try{renderer=new THREE.WebGLRenderer({antialias:true,alpha:false,preserveDrawingBuffer:true});}catch{renderer=new CanvasRenderer();}renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.15;$('scene').append(renderer.domElement);environment();makeSchool();updateUI();input();addEventListener('resize',()=>{configureGameCamera(camera,innerWidth,innerHeight);renderer.setSize(innerWidth,innerHeight);});ready=true;animate();$('loading').classList.add('hidden');setTimeout(()=>$('loading').style.display='none',550);setTimeout(()=>toast('건물도 운동장도 톡 눌러 보세요'),500);
  }catch(e){console.error(e);$('loading').innerHTML='<h2>게임 화면을 열지 못했어요</h2><p>WebGL을 지원하는 브라우저에서 다시 열어 주세요.</p><button class="primary" style="width:auto" onclick="location.reload()">다시 시도</button>';}}
 init();
 
