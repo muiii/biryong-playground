@@ -56,6 +56,7 @@ console.log('통과: 실제 장면 간판 가림 9시점·직사각형 바닥/�
 // Exercise the actual input action, rather than just testing a crater formula.
 const initial=state.snapshot(),point=new THREE.Vector3(px,.4,pz);
 assert.equal(state.terrain.volume,0);
+assert.equal(scene.getObjectByName('diggable-yard').userData.surfaceLayer,1);assert.equal(ground.userData.surfaceLayer,2);scene.traverse(m=>{if(m.name==='pitch-markings')assert.equal(m.userData.surfaceLayer,3,'호환 렌더링에서 흰 선 표시 순서가 손상됐습니다.');});
 for(let tool=0;tool<6;tool++){
  state.restore(initial);state.strike(point,tool);
  assert.ok(state.terrain.height(px,pz)<-1,`도구 ${tool}가 운동장을 파지 못했습니다.`);
