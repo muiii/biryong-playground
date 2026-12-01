@@ -79,13 +79,13 @@ export class DiggableTerrain {
   object.updateWorldMatrix(true,false);const inv=object.matrixWorld.clone().invert(),pos=object.geometry.attributes.position,points=[];
   for(let i=0;i<pos.count;i++)points.push([pos.getX(i),pos.getZ(i),baseY]);
   object.material.vertexColors=true;object.material.color.set(0xffffff);object.geometry.setAttribute('color',new THREE.Float32BufferAttribute(new Float32Array(pos.count*3),3));
-  delete object.userData.surfaceLayer;object.userData.diggable=true;object.userData.terrainSurface=true;
+  object.userData.surfaceLayer=baseY>.2?2:1;object.userData.diggable=true;object.userData.terrainSurface=true;
   this.bindings.push({object,points,inv,color:new THREE.Color(color)});this.refresh();
  }
  bindPaint(object){
   object.updateWorldMatrix(true,false);const pos=object.geometry.attributes.position,points=[],v=new THREE.Vector3();
   for(let i=0;i<pos.count;i++){v.fromBufferAttribute(pos,i).applyMatrix4(object.matrixWorld);points.push([v.x,v.z,v.y]);}
-  delete object.userData.surfaceLayer;
+  object.userData.surfaceLayer=3;
   this.bindings.push({object,points,inv:object.matrixWorld.clone().invert(),paint:true,indices:object.geometry.index?Array.from(object.geometry.index.array):Array.from({length:pos.count},(_,i)=>i)});
  }
  bindProp(object,supports){this.props.push({object,supports,y:object.position.y});}
