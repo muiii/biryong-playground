@@ -48,17 +48,18 @@ export function addSchoolDetails({scene,blocks,world,local,angle,cube,mesh,mat})
  canopy(entry);
  const second=group(-18,0,-3.5,2);second.name='secondary-entrance';canopy(second,6,2);
  // Wide projecting cream eaves and green flat roofs, each tied to a roof block.
- blocks.forEach((b,i)=>{if(b.kind==='gym'||!b.isRoof)return;const cap=cube(b.size.x+.42,.28,b.size.z+.42,SCHOOL_COLORS.cream,b.home.x,b.home.y+b.size.y/2+.12,b.home.z);cap.rotation.y=-angle;attach(cap,i);const roof=cube(b.size.x,.12,b.size.z,SCHOOL_COLORS.roof,b.home.x,b.home.y+b.size.y/2+.32,b.home.z);roof.rotation.y=-angle;attach(roof,i);});
+ const roofKeys=new Set(blocks.filter(b=>b.kind==='main'&&b.isRoof).map(b=>{const p=local([b.home.x,b.home.z]);return `${Math.round(p[0]/2.5)},${Math.round(p[1]/2.5)}`;}));
+ blocks.forEach((b,i)=>{if(b.kind==='gym'||!b.isRoof)return;const p=local([b.home.x,b.home.z]),ix=Math.round(p[0]/2.5),iz=Math.round(p[1]/2.5),edge=[[1,0],[-1,0],[0,1],[0,-1]].some(([a,b])=>!roofKeys.has(`${ix+a},${iz+b}`));const cap=cube(b.size.x+.42,.28,b.size.z+.42,edge?SCHOOL_COLORS.cream:SCHOOL_COLORS.roof,b.home.x,b.home.y+b.size.y/2+.12,b.home.z);cap.rotation.y=-angle;attach(cap,i);const roof=cube(b.size.x,.12,b.size.z,SCHOOL_COLORS.roof,b.home.x,b.home.y+b.size.y/2+.32,b.home.z);roof.rotation.y=-angle;attach(roof,i);});
  // Gym skins preserve the as-built blue roof edge, yellow upper strip, brick
  // lower wall and continuous windows. Ground columns stay open for parking.
  const gymBlocks=blocks.map((b,i)=>({b,i})).filter(({b})=>b.kind==='gym');
  if(gymBlocks.length){
-  const coords=gymBlocks.map(({b})=>local([b.home.x,b.home.z]));const x0=Math.min(...coords.map(p=>p[0])),x1=Math.max(...coords.map(p=>p[0])),z0=Math.min(...coords.map(p=>p[1])),z1=Math.max(...coords.map(p=>p[1]));
+  const cells=new Set(gymBlocks.map(({b})=>{const p=local([b.home.x,b.home.z]);return `${b.floor}:${Math.round(p[0]/2.5)}:${Math.round(p[1]/2.5)}`;}));
   for(const {b,i} of gymBlocks){const p=local([b.home.x,b.home.z]);
    if(b.floor===0)continue;
    const color=b.floor===1?0xb69b7b:b.floor===2?SCHOOL_COLORS.gymYellow:0x708b91;
    for(const [dx,dz,w,d] of [[0,1,b.size.x,.12],[0,-1,b.size.x,.12],[1,0,.12,b.size.z],[-1,0,.12,b.size.z]]){
-    if((dx===1&&p[0]<x1-2)||(dx===-1&&p[0]>x0+2)||(dz===1&&p[1]<z1-2)||(dz===-1&&p[1]>z0+2))continue;
+    if(cells.has(`${b.floor}:${Math.round(p[0]/2.5)+dx}:${Math.round(p[1]/2.5)+dz}`))continue;
     const g=group(p[0]+dx*b.size.x/2,0,p[1]+dz*b.size.z/2,b.home.y);g.userData.anchor=i;
     cube(w,b.size.y,d,color,0,b.home.y,0,g);
     if(b.floor===1||b.floor===3){cube(dx?.16:b.size.x*.94,b.floor===3?1.9:.52,dz?.16:b.size.z*.94,0x6c9296,0,b.home.y+.25,dz*.09,g);for(const t of [-.35,.35])cube(dx?.20:.055,b.floor===3?1.9:.55,dz?.20:.055,0xd9ddc9,dx?dx*.10:t*b.size.x,b.home.y+.25,dz?dz*.10:t*b.size.z,g);}

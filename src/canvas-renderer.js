@@ -2,9 +2,10 @@
 import * as THREE from './vendor/three.module.js';
 export function configureGameCamera(camera,width,height){
  camera.aspect=width/height;
- camera.fov=Math.min(width<=560?70:90,Math.max(40,THREE.MathUtils.radToDeg(2*Math.atan(Math.tan(THREE.MathUtils.degToRad(20))*1.35/camera.aspect))));
+ camera.fov=Math.min(width<=560?76:90,Math.max(40,THREE.MathUtils.radToDeg(2*Math.atan(Math.tan(THREE.MathUtils.degToRad(20))*1.35/camera.aspect))));
  camera.clearViewOffset();
- if(height<600)camera.setViewOffset(width,height,0,Math.round(height*.14),width,height);
+ if(height<600){camera.fov=Math.max(65,camera.fov);camera.setViewOffset(width,height,0,Math.round(height*.10),width,height);}
+ else if(width>560)camera.setViewOffset(width,height,0,Math.round(height*.09),width,height);
  camera.updateProjectionMatrix();
 }
 export class CanvasRenderer {

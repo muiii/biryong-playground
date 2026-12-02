@@ -16,7 +16,7 @@ const tools=[
  {name:'회오리',desc:'블록을 공중으로 끌어올리는 작은 소용돌이.',radius:22,power:33,icon:'<path d="M3 4c17-4 26 3 11 6S2 15 12 17s0 4-3 5M5 7h12M8 13h9"/>'}
 ];
 let selected=0,score=0,best=0,combo=0,lastHit=0,muted=true,night=false,history=[],blocks=[],moving=[],effects=[],total=0,destroyed=0,shake=0,ready=false;
-let theta=1.38,phi=.94,distance=184,targetTheta=theta,targetPhi=phi,targetDistance=distance;
+let theta=1.38,phi=.94,distance=225,targetTheta=theta,targetPhi=phi,targetDistance=distance;
 let renderer,scene,camera,campus,instances,dummy=new THREE.Object3D(),ray=new THREE.Raycaster(),pointer=new THREE.Vector2(),ground,hemi,sun;
 let audioCtx,toastTimer,impactTimer=0,terrain;
 const target=new THREE.Vector3(0,0,0),particles=[],clock=new THREE.Clock();
@@ -55,7 +55,7 @@ function makeSchool(){
 }
 function updateBlock(b,i){dummy.position.copy(b.pos);dummy.rotation.set(b.rot.x,b.rot.y-angle,b.rot.z);dummy.scale.copy(b.size);dummy.updateMatrix();instances.setMatrixAt(i,dummy.matrix);if(b.fixture){b.fixture.visible=b.alive;}}
 function updateAttachments(){scene.traverse(m=>{if(m.userData.anchor!==undefined)m.visible=blocks[m.userData.anchor].alive;});}
-function drawMap(){let c=$('minimap'),x=c.getContext('2d');x.clearRect(0,0,c.width,c.height);x.save();x.translate(94,76);x.scale(.8,.8);function p(poly,color){x.beginPath();poly.forEach((p,i)=>i?x.lineTo(...p):x.moveTo(...p));x.closePath();x.fillStyle=color;x.fill();}p(campus.boundary,'#d4e0cf');campus.pitches.forEach(q=>p(planPitch(q).surfaceCorners,'#e5d1ab'));campus.buildings.forEach(b=>p(b.polygon,'#e8916a'));x.restore();x.fillStyle='#557769';x.font='bold 10px sans-serif';x.fillText('N',165,24);x.beginPath();x.moveTo(168,31);x.lineTo(165,40);x.lineTo(171,40);x.fill();}
+function drawMap(){let c=$('minimap'),x=c.getContext('2d');x.clearRect(0,0,c.width,c.height);x.save();x.translate(94,76);x.scale(.8,.8);function p(poly,color){x.beginPath();poly.forEach((p,i)=>i?x.lineTo(...p):x.moveTo(...p));x.closePath();x.fillStyle=color;x.fill();}p(campus.boundary,'#d4e0cf');campus.pitches.forEach(q=>p(planPitch(q).surfaceCorners,'#5b9257'));campus.buildings.forEach(b=>p(b.polygon,'#e8916a'));x.restore();x.fillStyle='#557769';x.font='bold 10px sans-serif';x.fillText('N',165,24);x.beginPath();x.moveTo(168,31);x.lineTo(165,40);x.lineTo(171,40);x.fill();}
 function tree(x,z,s=1){const g=new THREE.Group();scene.add(g);g.position.set(x,0,z);g.scale.setScalar(s);cube(.7,4,.7,0x8e7650,0,2,0,g);for(let i=0;i<3;i++){const m=mesh(new THREE.IcosahedronGeometry(3.3-i*.5,0),mat([0x6f9564,0x80a273,0x90af7d][i]),0,4.5+i*1.2,0,g);m.castShadow=true;}terrain?.bindProp(g,[[x,z]]);}
 function addCampusDetails(){
  // Terracotta running apron and southern basketball pad share the soil lattice.
@@ -125,7 +125,7 @@ function meteor(p,idx){if(effects.some(e=>e.kind==='meteor'))return;const m=mesh
 function restore(s){effects.forEach(e=>{scene.remove(e.m);e.m.geometry.dispose();e.m.material.dispose();});effects=[];particles.forEach(e=>{scene.remove(e.m);e.m.material.dispose();});particles.length=0;moving=[];terrain.restore(s?.terrain);blocks.forEach((b,i)=>{let v=s?.blocks[i];b.alive=v?v.alive:true;b.pos.fromArray(v?v.p:b.home.toArray());b.rot.fromArray(v?v.r:[0,0,0]);b.v.set(0,0,0);b.settled=true;updateBlock(b,i);});instances.instanceMatrix.needsUpdate=true;destroyed=s?s.destroyed:0;score=s?s.score:0;combo=0;lastHit=0;shake=0;$('combo').classList.remove('show');updateUI();}
 $('undo').onclick=()=>{if(!history.length||!ready)return;restore(history.pop());toast('직전 상태로 되돌렸어요.');};
 $('reset').onclick=()=>{if(!ready)return;remember();restore(null);toast('학교와 운동장, 땅을 모두 복구했어요.');};
-$('home').onclick=()=>{targetTheta=1.38;targetPhi=.94;targetDistance=184;};$('rotate-left').onclick=()=>targetTheta-=.35;$('rotate-right').onclick=()=>targetTheta+=.35;$('zoom-in').onclick=()=>targetDistance=clamp(targetDistance*.85,65,340);$('zoom-out').onclick=()=>targetDistance=clamp(targetDistance*1.18,65,340);
+$('home').onclick=()=>{targetTheta=1.38;targetPhi=.94;targetDistance=225;};$('rotate-left').onclick=()=>targetTheta-=.35;$('rotate-right').onclick=()=>targetTheta+=.35;$('zoom-in').onclick=()=>targetDistance=clamp(targetDistance*.85,65,340);$('zoom-out').onclick=()=>targetDistance=clamp(targetDistance*1.18,65,340);
 $('sound').onclick=()=>{muted=!muted;$('sound').querySelector('span').textContent=muted?'소리 끔':'소리 켬';$('sound').setAttribute('aria-label',muted?'소리 켜기':'소리 끄기');if(!muted)sound(0);};
 $('night').onclick=()=>{if(!ready)return;night=!night;document.body.classList.toggle('dark',night);const c=night?0x263d4c:0xdcece8;scene.background.set(c);scene.fog.color.set(c);hemi.intensity=night?.65:2.3;sun.intensity=night?.75:3.4;$('night').querySelector('span').textContent=night?'낮으로':'밤으로';};
 $('close-info').onclick=$('start').onclick=()=>$('info').close();$('info').addEventListener('click',e=>{if(e.target===$('info')){const b=$('info').getBoundingClientRect();if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)$('info').close();}});
