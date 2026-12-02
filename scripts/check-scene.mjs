@@ -32,6 +32,11 @@ const goals=[];scene.traverse(m=>{if(m.userData.pitchPart==='goal')goals.push(m)
 for(const goal of goals){const p=goal.getWorldPosition(new THREE.Vector3());const hit=firstMesh(new THREE.Vector3(p.x,100,p.z),new THREE.Vector3(p.x,0,p.z));assert.ok(hit.point.y>2.9,'골대 프레임이 운동장 아래로 가려졌습니다.');}
 // Ground, boundary lines and goals share exactly one rotated coordinate frame.
 const ground=scene.getObjectByName('pitch-surface'),frame=scene.getObjectByName('football-field');
+// Layer offsets must keep turf above the apron even with a low precision depth buffer.
+const apron=scene.getObjectByName('running-apron');assert.ok(ground.material.polygonOffset&&apron.material.polygonOffset);
+assert.ok(ground.material.polygonOffsetUnits<apron.material.polygonOffsetUnits);
+scene.traverse(m=>{if(m.name==='pitch-markings')assert.ok(m.material.polygonOffsetUnits<ground.material.polygonOffsetUnits);});
+assert.ok(source.includes('PerspectiveCamera(40,innerWidth/innerHeight,5,900)'),'축소 시 지면 깊이 정밀도가 부족합니다.');
 assert.equal(ground.parent,frame);assert.equal(ground.position.x,0);assert.equal(ground.position.z,0);
 assert.ok(Math.abs(ground.geometry.parameters.width/2-pitch.halfLength-3)<1e-9,'좌우 바닥 여백이 다릅니다.');
 assert.ok(Math.abs(ground.geometry.parameters.height/2-pitch.halfWidth-3)<1e-9,'상하 바닥 여백이 다릅니다.');
