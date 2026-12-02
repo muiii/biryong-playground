@@ -1,42 +1,34 @@
 #!/usr/bin/env python3
-"""Compare map polygons with the gameplay voxel footprint, not with a survey."""
-import json, math
+"""Compare interpreted outlines against the game's actual 2.5m voxel grid."""
+import json,math
 from pathlib import Path
-R=Path(__file__).resolve().parent.parent
-j=json.loads((R/'src/campus.json').read_text())
-a=math.atan2(9.98,20.16);c=math.cos(a);s=math.sin(a)
-p=j['buildings'][0]['polygon'];poly=[(x*c+z*s,-x*s+z*c) for x,z in p]
-def inside(x,z):
-    hit=False
-    for v,w in zip(poly,poly[1:]+poly[:1]):
-        if (v[1]>z)!=(w[1]>z) and x<(w[0]-v[0])*(z-v[1])/(w[1]-v[1])+v[0]:hit=not hit
-    return hit
-cell=2.5;cells=[];x=min(v[0] for v in poly)+cell/2
-while x<max(v[0] for v in poly):
-    z=min(v[1] for v in poly)+cell/2
-    while z<max(v[1] for v in poly):
-        if inside(x,z):cells.append((x,z))
-        z+=cell
-    x+=cell
-area=abs(sum(v[0]*w[1]-w[0]*v[1] for v,w in zip(p,p[1:]+p[:1])))/2
-n=sum(5 if z<-40 and x<12 else 4 if z<-40 else 3 if z<-29 else 4 for x,z in cells)
-metrics={'mapPolygonAreaApproxM2':round(area,2),'gridFootprintAreaM2':len(cells)*cell**2,'gridColumns':len(cells),'blocks':n,'areaDifferencePct':round((len(cells)*cell**2/area-1)*100,2),'note':'Area difference is not a shape similarity score. Decorative towers/canopies and gaps are excluded.'}
-(R/'docs/geometry-audit.json').write_text(json.dumps(metrics,ensure_ascii=False,indent=2)+'\n')
-def points(ps):return ' '.join(f'{x:.2f},{z:.2f}' for x,z in ps)
-svg=['<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="600" viewBox="0 0 1000 600">','<rect width="1000" height="600" fill="#f4f7f2"/>','<g font-family="sans-serif" fill="#23463d"><text x="42" y="49" font-size="25" font-weight="700">매현초 지도 윤곽과 게임 모델 비교</text><text x="42" y="80" font-size="14">지도 좌표 기반 평면 비교 · 실제 건축물의 실측 정확도를 뜻하지 않습니다.</text></g>']
-for offset,title,grid in [(100,'공개 지도 윤곽',False),(575,'게임 블록과 원래 건물 윤곽',True)]:
-    svg.append(f'<text x="{offset}" y="132" font-family="sans-serif" font-size="19" fill="#23463d" font-weight="700">{title}</text>')
-    svg.append(f'<g transform="translate({offset+165},335) scale(2.05)">')
-    svg.append(f'<polygon points="{points(j["boundary"])}" fill="#d9e5ce" stroke="#8caa8d" stroke-width=".7"/>')
-    for pitch in j['pitches']:svg.append(f'<polygon points="{points(pitch)}" fill="#dfcba4"/>')
-    if grid:
-        for x,z in cells:
-            verts=[(x-cell/2,z-cell/2),(x+cell/2,z-cell/2),(x+cell/2,z+cell/2),(x-cell/2,z+cell/2)]
-            verts=[(xx*c-zz*s,xx*s+zz*c) for xx,zz in verts]
-            svg.append(f'<polygon points="{points(verts)}" fill="#cb8057" stroke="#f2d7bf" stroke-width=".15"/>')
-    else:svg.append(f'<polygon points="{points(p)}" fill="#cb8057"/>')
-    svg.append(f'<polygon points="{points(p)}" fill="none" stroke="#224f4c" stroke-width=".9"/>')
-    svg.append('</g>')
-svg.extend(['<g font-family="sans-serif" fill="#3d5e51" font-size="14"><text x="42" y="539">構造ブロック / 구조 블록: 351개 열 · 1,506개 블록 · 격자 2.5m</text><text x="42" y="565">경계·운동장·건물 데이터 © OpenStreetMap contributors, ODbL 1.0 · 시계탑·현관 장식 제외</text></g></svg>'])
-(R/'docs/footprint-comparison.svg').write_text('\n'.join(svg).replace('構造ブロック / ',''))
-print(json.dumps(metrics,ensure_ascii=False))
+ROOT=Path(__file__).resolve().parent.parent
+c=json.loads((ROOT/'src/campus.json').read_text());angle=c['model']['angle'];co=math.cos(angle);si=math.sin(angle);cell=c['model']['cell']
+def local(p):x,z=p;return [x*co+z*si,-x*si+z*co]
+def world(p):x,z=p;return [x*co-z*si,x*si+z*co]
+def inside(x,z,p):
+ hit=False
+ for a,b in zip(p,p[1:]+p[:1]):
+  if (a[1]>z)!=(b[1]>z) and x<(b[0]-a[0])*(z-a[1])/(b[1]-a[1])+a[0]:hit=not hit
+ return hit
+records=[];rects=[]
+for building in c['buildings']:
+ p=[local(v) for v in building['polygon']];xs=[v[0] for v in p];zs=[v[1] for v in p];count=0;x=min(xs)+cell/2
+ while x<max(xs):
+  z=min(zs)+cell/2
+  while z<max(zs):
+   if inside(x,z,p):
+    count+=1;pts=[world([x+a*cell/2,z+b*cell/2]) for a,b in [(-1,-1),(1,-1),(1,1),(-1,1)]];rects.append(pts)
+   z+=cell
+  x+=cell
+ area=abs(sum(a[0]*b[1]-a[1]*b[0] for a,b in zip(p,p[1:]+p[:1])))/2
+ records.append({'name':building['name'],'interpreted_area_m2':round(area,2),'grid_area_m2':count*cell*cell,'area_difference_percent':round((count*cell*cell-area)/area*100,2),'cell_m':cell,'note':'사진에서 판독한 윤곽과 게임 격자의 비교이며 실제 건물 실측 오차가 아님'})
+(ROOT/'docs/geometry-audit.json').write_text(json.dumps({'school':c['name'],'checked':'2026-12-02','buildings':records},ensure_ascii=False,indent=2)+'\n')
+def pts(p):return ' '.join(f'{400+x*4:.2f},{360+z*4:.2f}' for x,z in p)
+svg=['<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 760"><rect width="900" height="760" fill="#f4f7f3"/><g font-family="sans-serif" fill="#243b43"><text x="35" y="40" font-size="24">비룡중학교 외관 대조 평면</text><text x="35" y="68" font-size="13">항공사진 판독 윤곽(주황)과 2.5m 게임 격자(청록) · 실측 도면 아님</text></g>']
+svg.append(f'<polygon points="{pts(c["boundary"])}" fill="#dce6d2"/>')
+for p in c['pitches']:svg.append(f'<polygon points="{pts(p)}" fill="#73a46e"/>')
+for p in rects:svg.append(f'<polygon points="{pts(p)}" fill="#3b7c83" fill-opacity=".35" stroke="#3b7c83" stroke-width=".3"/>')
+for b in c['buildings']:svg.append(f'<polygon points="{pts(b["polygon"])}" fill="none" stroke="#cf7745" stroke-width="2"/>')
+svg.append('<g font-family="sans-serif" fill="#243b43"><text x="230" y="360" font-size="16">교사동</text><text x="500" y="175" font-size="16">청솔관</text><text x="510" y="400" font-size="16">운동장</text><text x="750" y="110" font-size="20">N ↑</text><text x="35" y="725" font-size="13">원 지도의 큰 다각형을 건물로 압출하지 않고 교사동과 체육관을 별도 모델링했습니다.</text></g></svg>')
+(ROOT/'docs/footprint-comparison.svg').write_text(''.join(svg));print(json.dumps(records,ensure_ascii=False))

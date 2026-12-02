@@ -18,9 +18,9 @@ const state=build(data),{scene,blocks,updateAttachments}=state,pitch=planPitch(d
 const firstMesh=(origin,target)=>{ray.set(origin,target.clone().sub(origin).normalize());return ray.intersectObjects(scene.children,true).find(h=>h.object.isMesh);};
 const sign=scene.getObjectByName('school-sign'),entry=scene.getObjectByName('school-entry');
 assert.ok(sign,'학교 간판이 없습니다.');assert.equal(sign.userData.anchor,entry.userData.anchor);
-for(const theta of [-.73,-.48,-.23])for(const phi of [.7,.96,1.2]){
- const cameraPosition=new THREE.Vector3(Math.sin(theta)*Math.sin(phi)*204,Math.cos(phi)*204,Math.cos(theta)*Math.sin(phi)*204);
- assert.equal(firstMesh(cameraPosition,sign.position).object,sign,'간판이 캐노피 또는 유리벽 뒤에 가려졌습니다.');
+for(const theta of [.98,1.18,1.38])for(const phi of [.68,.94,1.18]){
+ const cameraPosition=new THREE.Vector3(Math.sin(theta)*Math.sin(phi)*184,Math.cos(phi)*184,Math.cos(theta)*Math.sin(phi)*184);
+ const first=firstMesh(cameraPosition,sign.position);assert.ok(first.object===sign,`간판 가림: ${theta},${phi}, ${first.object.name||first.object.type}`);
 }
 const [px,pz]=pitch.center;
 const surface=firstMesh(new THREE.Vector3(px,100,pz),new THREE.Vector3(px,0,pz));assert.ok(surface.point.y>.39,'운동장 표면이 땅 아래로 가려졌습니다.');
@@ -47,12 +47,15 @@ blocks[sign.userData.anchor].alive=false;updateAttachments();assert.equal(sign.v
 blocks.forEach(b=>b.alive=true);updateAttachments();assert.equal(sign.visible,true);
 for(const [w,h] of [[390,844],[844,390],[1363,936]]){
  const camera=new THREE.PerspectiveCamera(40,w/h,.5,1500);configureGameCamera(camera,w,h);
- camera.position.set(Math.sin(-.48)*Math.sin(.96)*204,Math.cos(.96)*204,Math.cos(-.48)*Math.sin(.96)*204);camera.lookAt(0,0,0);camera.updateMatrixWorld();
+ camera.position.set(Math.sin(1.38)*Math.sin(.94)*184,Math.cos(.94)*184,Math.cos(1.38)*Math.sin(.94)*184);camera.lookAt(0,0,0);camera.updateMatrixWorld();
  const targets=[sign.position,...goals.map(g=>new THREE.Box3().setFromObject(g).getCenter(new THREE.Vector3()))];
  for(const point of targets){const p=point.clone().project(camera),x=(p.x+1)*w/2,y=(1-p.y)*h/2;assert.ok(x>10&&x<w-10,`주요 시설이 화면 밖입니다: ${w}x${h}`);assert.ok(y>80&&y<h-(w<=560?175:145),`주요 시설이 상단/하단 도구에 가려집니다: ${w}x${h} y=${y}`);}
 }
 console.log('통과: 실제 장면 간판 가림 9시점·직사각형 바닥/선 동일 축·사방 3m 여백·양쪽 골대 기둥 4개 골라인 일치·다른 동 파괴/복구·세로/가로 휴대폰 배치');
 
+const gymBlocks=blocks.filter(b=>b.kind==='gym');assert.ok(gymBlocks.length>100,'청솔관 블록이 없습니다.');assert.ok(gymBlocks.filter(b=>b.floor===0).length<gymBlocks.filter(b=>b.floor===1).length/5,'청솔관 주차장 필로티가 막혔습니다.');
+assert.ok(blocks.filter(b=>b.kind==='main').every(b=>b.floor<4),'본관 층수가 사진의 4층과 다릅니다.');
+assert.ok(scene.getObjectByName('school-motto-stone'),'교훈석이 없습니다.');assert.ok(scene.getObjectByName('running-apron'),'트랙이 없습니다.');assert.ok(scene.getObjectByName('basketball-court'),'남측 농구장이 없습니다.');
 // Exercise the actual input action, rather than just testing a crater formula.
 const initial=state.snapshot(),point=new THREE.Vector3(px,.4,pz);
 assert.equal(state.terrain.volume,0);
