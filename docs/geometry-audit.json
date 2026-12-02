@@ -1,8 +1,22 @@
 {
-  "mapPolygonAreaApproxM2": 2217.49,
-  "gridFootprintAreaM2": 2193.75,
-  "gridColumns": 351,
-  "blocks": 1506,
-  "areaDifferencePct": -1.07,
-  "note": "Area difference is not a shape similarity score. Decorative towers/canopies and gaps are excluded."
+  "school": "비룡중학교",
+  "checked": "2026-12-02",
+  "buildings": [
+    {
+      "name": "교사동",
+      "interpreted_area_m2": 2785.55,
+      "grid_area_m2": 2768.75,
+      "area_difference_percent": -0.6,
+      "cell_m": 2.5,
+      "note": "사진에서 판독한 윤곽과 게임 격자의 비교이며 실제 건물 실측 오차가 아님"
+    },
+    {
+      "name": "청솔관",
+      "interpreted_area_m2": 854.62,
+      "grid_area_m2": 856.25,
+      "area_difference_percent": 0.19,
+      "cell_m": 2.5,
+      "note": "사진에서 판독한 윤곽과 게임 격자의 비교이며 실제 건물 실측 오차가 아님"
+    }
+  ]
 }
