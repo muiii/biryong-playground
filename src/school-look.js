@@ -35,7 +35,7 @@ export function addSchoolDetails({scene,blocks,world,local,angle,cube,mesh,mat})
  mesh(new THREE.CylinderGeometry(4.5,4.5,14.6,24),mat(SCHOOL_COLORS.brick),0,7.65,0,drum);
  mesh(new THREE.CylinderGeometry(4.8,4.8,.3,24),mat(SCHOOL_COLORS.roof),0,15.1,0,drum);
  // Green barrel canopy at the entrance, with white posts and arched ribs.
- const entry=group(entryX,0,front,2);entry.name='school-entry';
+ const entry=group(entryX,0,front,2);entry.name='north-entrance';
  cube(7.1,3.05,.35,0x385963,0,1.9,.1,entry);
  for(const x of [-2.9,-1,1,2.9])cube(.10,3,.2,0xc4cdc5,x,1.9,.35,entry);
  for(let i=0;i<3;i++)cube(9-i*.2,.18,5-i*.75,0xd3ccc0,0,.10+i*.18,3.6-i*.28,entry);
@@ -46,7 +46,7 @@ export function addSchoolDetails({scene,blocks,world,local,angle,cube,mesh,mat})
   for(const x of [-width/2,0,width/2]){for(let i=0;i<14;i++){const a=i/14*Math.PI,b=(i+1)/14*Math.PI;bar([x,4.15+1.35*Math.sin(a),z+3*Math.cos(a)],[x,4.15+1.35*Math.sin(b),z+3*Math.cos(b)],.065,0xd3ded0,parent);}for(const zz of [z-2.8,z+2.8])cube(.14,4.2,.14,0xc7d6cd,x,2.1,zz,parent);}
  };
  canopy(entry);
- const second=group(-18,0,-3.5,2);second.name='secondary-entrance';canopy(second,6,2);
+ const second=group(-18,0,-3.5,2);second.name='school-entry';cube(5.7,3.05,.35,0x385963,0,1.9,.1,second);for(const x of [-1.85,0,1.85])cube(.10,3,.2,0xc4cdc5,x,1.9,.35,second);canopy(second,6,2);
  // Wide projecting cream eaves and green flat roofs, each tied to a roof block.
  const roofKeys=new Set(blocks.filter(b=>b.kind==='main'&&b.isRoof).map(b=>{const p=local([b.home.x,b.home.z]);return `${Math.round(p[0]/2.5)},${Math.round(p[1]/2.5)}`;}));
  blocks.forEach((b,i)=>{if(b.kind==='gym'||!b.isRoof)return;const p=local([b.home.x,b.home.z]),ix=Math.round(p[0]/2.5),iz=Math.round(p[1]/2.5),edge=[[1,0],[-1,0],[0,1],[0,-1]].some(([a,b])=>!roofKeys.has(`${ix+a},${iz+b}`));const cap=cube(b.size.x+.42,.28,b.size.z+.42,edge?SCHOOL_COLORS.cream:SCHOOL_COLORS.roof,b.home.x,b.home.y+b.size.y/2+.12,b.home.z);cap.rotation.y=-angle;attach(cap,i);const roof=cube(b.size.x,.12,b.size.z,SCHOOL_COLORS.roof,b.home.x,b.home.y+b.size.y/2+.32,b.home.z);roof.rotation.y=-angle;attach(roof,i);});
@@ -67,5 +67,5 @@ export function addSchoolDetails({scene,blocks,world,local,angle,cube,mesh,mat})
    if(b.isRoof){const cap=cube(b.size.x+.20,.28,b.size.z+.20,SCHOOL_COLORS.gymBlue,b.home.x,b.home.y+b.size.y/2+.2,b.home.z);cap.rotation.y=-angle;attach(cap,i);}
   }
  }
- return {entry,tower};
+ return {entry:second,tower};
 }
