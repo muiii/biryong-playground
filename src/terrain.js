@@ -78,11 +78,14 @@ export class DiggableTerrain {
   const parameters=object.geometry.parameters;object.geometry.dispose();object.geometry=this.geometry(polygon);object.geometry.parameters=parameters;
   object.updateWorldMatrix(true,false);const inv=object.matrixWorld.clone().invert(),pos=object.geometry.attributes.position,points=[];
   for(let i=0;i<pos.count;i++)points.push([pos.getX(i),pos.getZ(i),baseY]);
+  // Keep layered ground distinguishable in mobile depth buffers when zoomed out.
+  Object.assign(object.material,{polygonOffset:true,polygonOffsetFactor:-baseY*5,polygonOffsetUnits:-baseY*40});
   object.material.vertexColors=true;object.material.color.set(0xffffff);object.geometry.setAttribute('color',new THREE.Float32BufferAttribute(new Float32Array(pos.count*3),3));
   object.userData.surfaceLayer=baseY>.2?2:1;object.userData.diggable=true;object.userData.terrainSurface=true;
   this.bindings.push({object,points,inv,color:new THREE.Color(color)});this.refresh();
  }
  bindPaint(object){
+  Object.assign(object.material,{polygonOffset:true,polygonOffsetFactor:-3,polygonOffsetUnits:-24});
   object.updateWorldMatrix(true,false);const pos=object.geometry.attributes.position,points=[],v=new THREE.Vector3();
   for(let i=0;i<pos.count;i++){v.fromBufferAttribute(pos,i).applyMatrix4(object.matrixWorld);points.push([v.x,v.z,v.y]);}
   object.userData.surfaceLayer=3;
