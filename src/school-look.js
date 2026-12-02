@@ -1,63 +1,70 @@
 import * as THREE from './vendor/three.module.js';
 
-// Features observed in the school website's front-elevation photograph.
-// Dimensions and the concealed elevations remain approximate.
-export const SCHOOL_COLORS={brick:0xb97049,mint:0xb9d3ad,frame:0xbd7849,glass:0x61817b,roof:0x969d8b,salmon:0xd8997c};
+// Observed in the official facade photograph and Grid-A's FIRST as-built photo.
+// Neither the architect's colour-edited second photo nor a generic school is used.
+export const SCHOOL_COLORS={brick:0xc49973,frame:0x3c535e,glass:0x66858b,roof:0x568676,cream:0xddc69b,gymBlue:0x477e99,gymYellow:0xe6bb47};
 export function schoolFacadeTexture(){
- const c=document.createElement('canvas');c.width=256;c.height=320;
- const x=c.getContext('2d');x.fillStyle='#bc774f';x.fillRect(0,0,256,320);
- for(let y=0;y<320;y+=10){x.strokeStyle='#925f43';x.lineWidth=1;x.beginPath();x.moveTo(0,y);x.lineTo(256,y);x.stroke();for(let a=(y/10%2)*18;a<256;a+=36){x.beginPath();x.moveTo(a,y);x.lineTo(a,y+10);x.stroke();}}
- x.fillStyle='#bcd8b1';x.fillRect(19,182,218,121);
- x.strokeStyle='#97b89d';x.lineWidth=2;x.strokeRect(19,182,218,121);
- x.fillStyle='#865b42';x.fillRect(18,36,220,135);
- const g=x.createLinearGradient(0,40,0,170);g.addColorStop(0,'#46655e');g.addColorStop(.55,'#7d9a8c');g.addColorStop(1,'#aac3ad');x.fillStyle=g;x.fillRect(25,42,206,122);
- x.strokeStyle='#c17b49';x.lineWidth=7;x.strokeRect(23,41,210,124);x.beginPath();for(const a of [92,162]){x.moveTo(a,42);x.lineTo(a,166);}x.moveTo(24,79);x.lineTo(232,79);x.stroke();
- x.fillStyle='#e0c8a2';x.fillRect(15,170,226,7);
+ const c=document.createElement('canvas');c.width=256;c.height=320;const x=c.getContext('2d');
+ x.fillStyle='#c49772';x.fillRect(0,0,256,320);
+ x.strokeStyle='#af8766';x.lineWidth=1;
+ for(let y=0;y<320;y+=9){x.beginPath();x.moveTo(0,y);x.lineTo(256,y);x.stroke();for(let a=(y/9%2)*20;a<256;a+=40){x.beginPath();x.moveTo(a,y);x.lineTo(a,y+9);x.stroke();}}
+ // Buff horizontal floor bands, dark blue-green four-pane window groups.
+ x.fillStyle='#dec9a1';x.fillRect(0,0,256,13);x.fillRect(0,306,256,14);
+ x.fillStyle='#314650';x.fillRect(21,47,214,154);
+ const g=x.createLinearGradient(0,49,0,198);g.addColorStop(0,'#3e5c69');g.addColorStop(.6,'#77969c');g.addColorStop(1,'#a2b7b4');x.fillStyle=g;x.fillRect(26,52,204,144);
+ x.strokeStyle='#394f59';x.lineWidth=5;x.strokeRect(24,50,208,148);x.beginPath();for(const a of [76,128,180]){x.moveTo(a,51);x.lineTo(a,198);}x.moveTo(24,91);x.lineTo(232,91);x.stroke();
+ x.fillStyle='#ded0b2';x.fillRect(17,201,222,7);
+ x.fillStyle='#94785f';for(let i=0;i<4;i++)for(let j=0;j<3;j++)x.fillRect(98+i*13,239+j*10,6,4);
  const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;return t;
 }
-
-export function schoolFloorCount(x,z){return z< -40?(x<12?5:4):z< -29?3:4;}
-
+export function schoolFloorCount(){return 4;}
 export function addSchoolDetails({scene,blocks,world,local,angle,cube,mesh,mat}){
- const front=-9.37,cx=-7.9;
+ const front=-4.3,entryX=24.8;
  const anchor=(x,y,z)=>{let best=Infinity,id=0;blocks.forEach((b,i)=>{const p=local([b.home.x,b.home.z]),d=(p[0]-x)**2+(p[1]-z)**2+(b.home.y-y)**2;if(d<best){best=d;id=i;}});return id;};
- const group=(x,y,z,a)=>{let g=new THREE.Group(),w=world([x,z]);g.position.set(w[0],y,w[1]);g.rotation.y=-angle;g.userData.anchor=anchor(x,a??y,z);scene.add(g);return g;};
- const mark=(m,a)=>{m.userData.anchor=a;return m;};
- const detailMat=color=>mat(color);
- // Central glazed staircase, salmon gable and the two clocks.
- let tower=group(cx,0,front+1.4,8);
- cube(7.1,13.2,1.1,SCHOOL_COLORS.glass,0,8.5,.25,tower);
- for(let x=-3.45;x<=3.5;x+=1.15)cube(.1,13.2,.13,0x9ca999,x,8.5,.9,tower);
- for(let y=2;y<=15;y+=1.8)cube(7.2,.12,.14,0x9ba99b,0,y,.9,tower);
- for(const x of [-3.75,3.75])cube(.5,15.5,1.55,SCHOOL_COLORS.salmon,x,8.2,.4,tower);
- const gable=new THREE.Shape();gable.moveTo(-4.1,0);gable.lineTo(0,2.5);gable.lineTo(4.1,0);gable.closePath();
- mesh(new THREE.ExtrudeGeometry(gable,{depth:1.4,bevelEnabled:false}),detailMat(SCHOOL_COLORS.salmon),0,15.7,-.2,tower);
- for(const x of [-.45,.45])cube(.25,15.4,.45,0x996746,x,10,1.2,tower);
- for(const y of [8.6,12.3]){
-  mesh(new THREE.CircleGeometry(.72,24),detailMat(0xe4cfaf),0,y,1.52,tower);
-  mesh(new THREE.CircleGeometry(.58,24),detailMat(0xf6f1d9),0,y,1.54,tower);
-  cube(.065,.4,.04,0x535a4c,0,y+.13,1.57,tower);let hand=cube(.31,.055,.04,0x535a4c,.11,y,1.57,tower);hand.rotation.z=-.45;
- }
- for(const x of [-1.9,1.9])mesh(new THREE.CircleGeometry(.44,20),detailMat(0xf2e7cf),x,16.45,1.24,tower);
- // The main wing's curved end bays and pale projecting horizontal bands.
- for(const x of [-33.5,17.7]){
-  for(let f=0;f<4;f++){
-   const g=group(x,0,front+.15,f*3.75+1.9);
-   mesh(new THREE.CylinderGeometry(2.05,2.05,3.6,16,1,false,0,Math.PI),detailMat(SCHOOL_COLORS.glass),0,f*3.75+2.15,0,g);
-   const band=mesh(new THREE.TorusGeometry(2.38,.23,6,24,Math.PI),detailMat(0xe5d0a9),0,f*3.75+3.95,0,g);band.rotation.x=Math.PI/2;
-   for(const xx of [-1.9,1.9])cube(.28,3.6,.45,SCHOOL_COLORS.brick,xx,f*3.75+2.1,.45,g);
+ const group=(x,y,z,a=y)=>{const g=new THREE.Group(),p=world([x,z]);g.position.set(p[0],y,p[1]);g.rotation.y=-angle;g.userData.anchor=anchor(x,a,z);scene.add(g);return g;};
+ const attach=(m,i)=>{m.userData.anchor=i;return m;};
+ const bar=(a,b,r,color,parent)=>{const delta=new THREE.Vector3(...b).sub(new THREE.Vector3(...a)),mid=new THREE.Vector3(...a).add(new THREE.Vector3(...b)).multiplyScalar(.5),m=mesh(new THREE.CylinderGeometry(r,r,delta.length(),7),mat(color),mid.x,mid.y,mid.z,parent);m.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),delta.normalize());return m;};
+ // Rectangular glazed stair bay: dark frames and small red transoms, not a gable.
+ const tower=group(38,0,-6,8);tower.name='school-staircase';
+ cube(4.2,14.6,1.4,SCHOOL_COLORS.glass,0,7.65,0,tower);
+ for(let x=-2;x<=2.01;x+=1)cube(.10,14.7,.18,0x3e4e54,x,7.65,.78,tower);
+ for(let y=1.1;y<15;y+=1.82)cube(4.3,.1,.18,0x894b42,0,y,.8,tower);
+ cube(4.8,.32,2.3,SCHOOL_COLORS.cream,0,15.1,.2,tower);
+ // The central curved roof volume sits on the rear side, as in the aerial view.
+ const drum=group(-18,0,-29,10);drum.name='rear-stair-drum';
+ mesh(new THREE.CylinderGeometry(4.5,4.5,14.6,24),mat(SCHOOL_COLORS.brick),0,7.65,0,drum);
+ mesh(new THREE.CylinderGeometry(4.8,4.8,.3,24),mat(SCHOOL_COLORS.roof),0,15.1,0,drum);
+ // Green barrel canopy at the entrance, with white posts and arched ribs.
+ const entry=group(entryX,0,front,2);entry.name='school-entry';
+ cube(7.1,3.05,.35,0x385963,0,1.9,.1,entry);
+ for(const x of [-2.9,-1,1,2.9])cube(.10,3,.2,0xc4cdc5,x,1.9,.35,entry);
+ for(let i=0;i<3;i++)cube(9-i*.2,.18,5-i*.75,0xd3ccc0,0,.10+i*.18,3.6-i*.28,entry);
+ const canopy=(parent,width=9,z=3)=>{
+  const positions=[],indices=[];
+  for(let i=0;i<=20;i++){const t=i/20*Math.PI;for(const x of [-width/2,width/2])positions.push(x,4.1+1.35*Math.sin(t),z+3*Math.cos(t));if(i<20){const k=i*2;indices.push(k,k+1,k+2,k+1,k+3,k+2);}}
+  const geom=new THREE.BufferGeometry();geom.setAttribute('position',new THREE.Float32BufferAttribute(positions,3));geom.setIndex(indices);geom.computeVertexNormals();mesh(geom,mat(0x3e9b78,{side:THREE.DoubleSide}),0,0,0,parent);
+  for(const x of [-width/2,0,width/2]){for(let i=0;i<14;i++){const a=i/14*Math.PI,b=(i+1)/14*Math.PI;bar([x,4.15+1.35*Math.sin(a),z+3*Math.cos(a)],[x,4.15+1.35*Math.sin(b),z+3*Math.cos(b)],.065,0xd3ded0,parent);}for(const zz of [z-2.8,z+2.8])cube(.14,4.2,.14,0xc7d6cd,x,2.1,zz,parent);}
+ };
+ canopy(entry);
+ const second=group(-18,0,-3.5,2);second.name='secondary-entrance';canopy(second,6,2);
+ // Wide projecting cream eaves and green flat roofs, each tied to a roof block.
+ blocks.forEach((b,i)=>{if(b.kind==='gym'||!b.isRoof)return;const cap=cube(b.size.x+.42,.28,b.size.z+.42,SCHOOL_COLORS.cream,b.home.x,b.home.y+b.size.y/2+.12,b.home.z);cap.rotation.y=-angle;attach(cap,i);const roof=cube(b.size.x,.12,b.size.z,SCHOOL_COLORS.roof,b.home.x,b.home.y+b.size.y/2+.32,b.home.z);roof.rotation.y=-angle;attach(roof,i);});
+ // Gym skins preserve the as-built blue roof edge, yellow upper strip, brick
+ // lower wall and continuous windows. Ground columns stay open for parking.
+ const gymBlocks=blocks.map((b,i)=>({b,i})).filter(({b})=>b.kind==='gym');
+ if(gymBlocks.length){
+  const coords=gymBlocks.map(({b})=>local([b.home.x,b.home.z]));const x0=Math.min(...coords.map(p=>p[0])),x1=Math.max(...coords.map(p=>p[0])),z0=Math.min(...coords.map(p=>p[1])),z1=Math.max(...coords.map(p=>p[1]));
+  for(const {b,i} of gymBlocks){const p=local([b.home.x,b.home.z]);
+   if(b.floor===0)continue;
+   const color=b.floor===1?0xb69b7b:b.floor===2?SCHOOL_COLORS.gymYellow:0x708b91;
+   for(const [dx,dz,w,d] of [[0,1,b.size.x,.12],[0,-1,b.size.x,.12],[1,0,.12,b.size.z],[-1,0,.12,b.size.z]]){
+    if((dx===1&&p[0]<x1-2)||(dx===-1&&p[0]>x0+2)||(dz===1&&p[1]<z1-2)||(dz===-1&&p[1]>z0+2))continue;
+    const g=group(p[0]+dx*b.size.x/2,0,p[1]+dz*b.size.z/2,b.home.y);g.userData.anchor=i;
+    cube(w,b.size.y,d,color,0,b.home.y,0,g);
+    if(b.floor===1||b.floor===3){cube(dx?.16:b.size.x*.94,b.floor===3?1.9:.52,dz?.16:b.size.z*.94,0x6c9296,0,b.home.y+.25,dz*.09,g);for(const t of [-.35,.35])cube(dx?.20:.055,b.floor===3?1.9:.55,dz?.20:.055,0xd9ddc9,dx?dx*.10:t*b.size.x,b.home.y+.25,dz?dz*.10:t*b.size.z,g);}
+   }
+   if(b.isRoof){const cap=cube(b.size.x+.20,.28,b.size.z+.20,SCHOOL_COLORS.gymBlue,b.home.x,b.home.y+b.size.y/2+.2,b.home.z);cap.rotation.y=-angle;attach(cap,i);}
   }
  }
- // Arched pink entrance canopy and a short stair approach.
- const entry=group(cx,0,front+1.25,2);entry.name='school-entry';
- for(let i=0;i<4;i++)cube(12.5-i*.15,.24,4.6-i*.7,0xd7cab2,0,.12+i*.24,4.9-i*.35,entry);
- const arch=new THREE.Shape();arch.moveTo(-7,0);arch.quadraticCurveTo(0,2.45,7,0);arch.lineTo(7,.45);arch.quadraticCurveTo(0,2.95,-7,.45);arch.closePath();
- mesh(new THREE.ExtrudeGeometry(arch,{depth:4.6,bevelEnabled:false}),detailMat(SCHOOL_COLORS.salmon),0,4.6,1.4,entry);
- for(const xx of [-5.8,5.8]){let col=cube(.65,4.5,.65,SCHOOL_COLORS.salmon,xx,2.5,5.7,entry);col.rotation.z=xx<0?.15:-.15;}
- cube(11.6,.45,.4,0xeab18d,0,4.45,5.9,entry);
- cube(6.4,2.8,.3,0x43645d,0,1.9,.95,entry);
- for(const xx of [-2.2,0,2.2])cube(.1,2.8,.35,0xa58460,xx,1.9,1.1,entry);
- // Roof parapets: only the top block in each column receives a cap.
- blocks.forEach((b,i)=>{if(!b.isRoof)return;let cap=cube(b.size.x,.21,b.size.z,SCHOOL_COLORS.roof,b.home.x,b.home.y+b.size.y/2+.12,b.home.z);cap.rotation.y=-angle;mark(cap,i);});
  return {entry,tower};
 }

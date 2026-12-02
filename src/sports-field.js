@@ -24,10 +24,10 @@ export function planPitch(polygon){
  return{center,u,v,halfLength,halfWidth,margin,surfaceCorners,radius,goalWidth,goalHeight,goalDepth,goals,at};
 }
 
-export function addSoccerPitch({scene,polygon,mesh,cube,mat,line,terrain}){
+export function addSoccerPitch({scene,polygon,mesh,cube,mat,line,terrain,turf=0xc9a16b}){
  const f=planPitch(polygon),paint=0xffffff,groundY=.46;
  const fieldGroup=new THREE.Group();fieldGroup.name='football-field';fieldGroup.position.set(f.center[0],0,f.center[1]);fieldGroup.rotation.y=Math.atan2(-f.u[1],f.u[0]);scene.add(fieldGroup);
- const surface=mesh(new THREE.PlaneGeometry(2*(f.halfLength+f.margin),2*(f.halfWidth+f.margin)),new THREE.MeshBasicMaterial({color:0xc9a16b,side:THREE.DoubleSide}),0,.4,0,fieldGroup);surface.rotation.x=-Math.PI/2;surface.name='pitch-surface';surface.userData.pitchPart='surface';surface.userData.surfaceLayer=2;
+ const surface=mesh(new THREE.PlaneGeometry(2*(f.halfLength+f.margin),2*(f.halfWidth+f.margin)),new THREE.MeshBasicMaterial({color:turf,side:THREE.DoubleSide}),0,.4,0,fieldGroup);surface.rotation.x=-Math.PI/2;surface.name='pitch-surface';surface.userData.pitchPart='surface';surface.userData.surfaceLayer=2;
  const paintMaterial=new THREE.MeshBasicMaterial({color:paint,side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2});
  const path=input=>{
   const ps=[input[0]];for(let i=1;i<input.length;i++){const a=input[i-1],b=input[i],n=Math.max(1,Math.ceil(Math.hypot(b[0]-a[0],b[1]-a[1])/.8));for(let k=1;k<=n;k++)ps.push([a[0]+(b[0]-a[0])*k/n,a[1]+(b[1]-a[1])*k/n]);}
@@ -61,7 +61,7 @@ export function addSoccerPitch({scene,polygon,mesh,cube,mat,line,terrain}){
   const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(segments,3));g.add(new THREE.LineSegments(geo,new THREE.LineBasicMaterial({color:paint,transparent:true,opacity:.8})));
  }
  if(terrain){
-  terrain.bindSurface(surface,f.surfaceCorners,0xc9a16b,.4);
+  terrain.bindSurface(surface,f.surfaceCorners,turf,.4);
   fieldGroup.traverse(m=>{if(m.isMesh&&(m.name==='pitch-markings'||m===dot))terrain.bindPaint(m);});
   fieldGroup.children.filter(m=>m.name==='football-goal').forEach(g=>{const end=g.userData.sign*f.halfLength;terrain.bindProp(g,[f.at(end,-f.goalWidth/2),f.at(end,f.goalWidth/2)]);});
   terrain.refresh();
