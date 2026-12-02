@@ -1,8 +1,8 @@
 {
-  "name": "maehyun-playground",
+  "name": "biryong-playground",
   "version": "1.1.0",
   "private": true,
   "type": "module",
-  "description": "매현초등학교 정면 사진과 공개 지도 윤곽을 참고한 플레이그라운드",
+  "description": "비룡중학교 정면 사진과 공개 지도 윤곽을 참고한 플레이그라운드",
   "scripts": {"build": "python3 scripts/build.py", "check": "node scripts/check.mjs"}
 }
