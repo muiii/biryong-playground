@@ -18,6 +18,7 @@ const state=build(data),{scene,blocks,updateAttachments}=state,pitch=planPitch(d
 const firstMesh=(origin,target)=>{ray.set(origin,target.clone().sub(origin).normalize());return ray.intersectObjects(scene.children,true).find(h=>h.object.isMesh);};
 const sign=scene.getObjectByName('school-sign'),entry=scene.getObjectByName('school-entry');
 assert.ok(sign,'학교 간판이 없습니다.');assert.equal(sign.userData.anchor,entry.userData.anchor);
+const entryCenter=entry.getWorldPosition(new THREE.Vector3());assert.ok(Math.hypot(sign.position.x-entryCenter.x,sign.position.z-entryCenter.z)<.7,'학교명이 중앙현관에서 벗어났습니다.');
 for(const theta of [.98,1.18,1.38])for(const phi of [.68,.94,1.18]){
  const cameraPosition=new THREE.Vector3(Math.sin(theta)*Math.sin(phi)*225,Math.cos(phi)*225,Math.cos(theta)*Math.sin(phi)*225);
  const first=firstMesh(cameraPosition,sign.position);assert.ok(first.object===sign,`간판 가림: ${theta},${phi}, ${first.object.name||first.object.type}`);
