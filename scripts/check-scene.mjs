@@ -19,7 +19,7 @@ const firstMesh=(origin,target)=>{ray.set(origin,target.clone().sub(origin).norm
 const sign=scene.getObjectByName('school-sign'),entry=scene.getObjectByName('school-entry');
 assert.ok(sign,'학교 간판이 없습니다.');assert.equal(sign.userData.anchor,entry.userData.anchor);
 for(const theta of [.98,1.18,1.38])for(const phi of [.68,.94,1.18]){
- const cameraPosition=new THREE.Vector3(Math.sin(theta)*Math.sin(phi)*184,Math.cos(phi)*184,Math.cos(theta)*Math.sin(phi)*184);
+ const cameraPosition=new THREE.Vector3(Math.sin(theta)*Math.sin(phi)*225,Math.cos(phi)*225,Math.cos(theta)*Math.sin(phi)*225);
  const first=firstMesh(cameraPosition,sign.position);assert.ok(first.object===sign,`간판 가림: ${theta},${phi}, ${first.object.name||first.object.type}`);
 }
 const [px,pz]=pitch.center;
@@ -47,9 +47,12 @@ blocks[sign.userData.anchor].alive=false;updateAttachments();assert.equal(sign.v
 blocks.forEach(b=>b.alive=true);updateAttachments();assert.equal(sign.visible,true);
 for(const [w,h] of [[390,844],[844,390],[1363,936]]){
  const camera=new THREE.PerspectiveCamera(40,w/h,.5,1500);configureGameCamera(camera,w,h);
- camera.position.set(Math.sin(1.38)*Math.sin(.94)*184,Math.cos(.94)*184,Math.cos(1.38)*Math.sin(.94)*184);camera.lookAt(0,0,0);camera.updateMatrixWorld();
+ camera.position.set(Math.sin(1.38)*Math.sin(.94)*225,Math.cos(.94)*225,Math.cos(1.38)*Math.sin(.94)*225);camera.lookAt(0,0,0);camera.updateMatrixWorld();
  const targets=[sign.position,...goals.map(g=>new THREE.Box3().setFromObject(g).getCenter(new THREE.Vector3()))];
  for(const point of targets){const p=point.clone().project(camera),x=(p.x+1)*w/2,y=(1-p.y)*h/2;assert.ok(x>10&&x<w-10,`주요 시설이 화면 밖입니다: ${w}x${h}`);assert.ok(y>80&&y<h-(w<=560?175:145),`주요 시설이 상단/하단 도구에 가려집니다: ${w}x${h} y=${y}`);}
+ // Keep the entire school and southern court above the tool dock at startup.
+ for(const [x,z] of data.boundary){const p=new THREE.Vector3(x,.12,z).project(camera),sx=(p.x+1)*w/2,sy=(1-p.y)*h/2;assert.ok(sx>5&&sx<w-5,`부지 잘림: ${w}x${h} x=${sx}`);assert.ok(sy>75&&sy<h-(w<=560?175:145),`부지와 도구 겹침: ${w}x${h} y=${sy}`);}
+
 }
 console.log('통과: 실제 장면 간판 가림 9시점·직사각형 바닥/선 동일 축·사방 3m 여백·양쪽 골대 기둥 4개 골라인 일치·다른 동 파괴/복구·세로/가로 휴대폰 배치');
 
